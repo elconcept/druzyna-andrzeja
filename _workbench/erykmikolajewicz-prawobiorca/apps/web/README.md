@@ -1,21 +1,18 @@
 # Prawobiorca Frontend
 
-The frontend layer of **Prawobiorca** --- a Vue 3 single-page application.
-
-It is part of the main Prawobiorca repository; see the root [README](../../README.md) for the project overview and
-[Frontend documentation](../../docs/architecture/frontend.md) for the stack, project structure and API integration.
+Prawobiorca uses a Vue 3 single-page frontend. See the [project overview](../../README.md) and the [frontend guide](../../docs/architecture/frontend.md) for the stack, layout and API integration.
 
 ## Recommended IDE
-It is recommended to use a JetBrains IDE, preferably PyCharm, with frontend plugins.
-For students, PyCharm Professional is free for non-commercial use.
+
+The team recommends a JetBrains IDE, preferably PyCharm with frontend plugins. Students can use PyCharm Professional for non-commercial work for free.
 
 ## Type Support for `.vue` Imports in TS
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+Use `vue-tsc` in place of `tsc` to type-check `.vue` imports. For the same type information in your editor, use [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar).
 
 ## Project Setup
 
-All commands below are run from this directory (`apps/web/`).
+Run these commands from `apps/web/`.
 
 ```sh
 pnpm install

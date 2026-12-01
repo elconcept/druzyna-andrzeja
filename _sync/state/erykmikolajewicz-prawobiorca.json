@@ -6,7 +6,7 @@
       "sha256": "1981e5a18d78db57904a9b1789f9314ce335e974320520fd58215ceca331c07c"
     }
   },
-  "revision": "d937ebfd58b67975926fdcc7e6c72521335b6dc4",
+  "revision": "e13ff0f507f6106647c37e58f29d89cb66f90dbe",
   "url": "https://github.com/erykmikolajewicz/prawobiorca.git",
   "version": 1,
   "workbench": {
@@ -93,7 +93,7 @@
     "README.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "e831146ddc6a033bda94d52fee7866b2161f01f23acf6e26223a63e286ebc96b"
+      "sha256": "903edbce604f067bec0f29426c0a7817154d4663e7b247f0f8e4890a087e7bdc"
     },
     "apps/core/.env.example": {
       "executable": false,
@@ -1798,7 +1798,7 @@
     "apps/web/README.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "c7f6c950fb6a53815ecba617b38b4e9e0073cb1f338cdbaa37ed99cded4088d3"
+      "sha256": "adce66376877f63c02b446f1df101e90e665bd3f233df1af2254f3c88c358565"
     },
     "apps/web/e2e/search.spec.ts": {
       "executable": false,
@@ -3188,107 +3188,107 @@
     "docs/ai.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "75453645a8927254ae84e28179bc365961b5f20d03bdd958d3895b60b141b56c"
+      "sha256": "c522c282ffb0b9bef02cb5bc0dca45c867863045e86ce4cd755b8337a9a6952e"
     },
     "docs/app_logic.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "19682d9bdff5e2b7fa94018bf7817f89047ec7697275d696c39439af7ff7075d"
+      "sha256": "ff7d5eb225aaa5e9f7a7556516929e3c333d31c471b7fa9267b8d12db6635ca1"
     },
     "docs/architecture/architecture.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "d982bd6c248ec67286d9f575f1101af4029f5dd24b2a296d4f1f66397a3a96e9"
+      "sha256": "cc8e70942f911783ff80a1a7ab6c64aaf76767e5bdec15eb4b0ba9f4ff34767f"
     },
     "docs/architecture/backend.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "56b725b189c37b67b2312727f2875dd94d8369358d55ed2c4b61063b0e748e90"
+      "sha256": "b54b79f9caa765f613868d2b0e8e087b89cada52ff070395ae69706345f05936"
     },
     "docs/architecture/coding_rules.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "71b94102aecd1ffc5dd77fdc7e4167f3a8630ec6043659b534e5be8f8ceb0370"
+      "sha256": "da932c5d33534c25a86dff0d0bfa20877c50dd23086512db8770ab282d12e32e"
     },
     "docs/architecture/external_services.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "8becc1a674156d5730aa4c8613e74f916342ba6efbf94a7ee5a97e91af20881d"
+      "sha256": "22ab56543e53bd29eac6e90dea6d9cc6d25808e2d8406e7d3983cd3f9da8adde"
     },
     "docs/architecture/extraction_followups.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "d0bbf893c33be6d22be6b5c0fcf711cba04f6a27dcd5cc761b864389036e57ed"
+      "sha256": "560bba6945b898dc5e4e771eed18733998e0111e54a7d822e18b8066214adc38"
     },
     "docs/architecture/extraction_tuning.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "378cc1e7b689d421dd8790326d45aaa075bf66c4ceb4c7e1044c60cf45661c17"
+      "sha256": "e935bb6900071727cbc78337db88c505d6c7010aeb4583837b03d60d019872a9"
     },
     "docs/architecture/frontend.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "03155b7e1b2b6e285341ad75a4c36bf2e691dd50f71e2e19f41c46d84cf8a5e3"
+      "sha256": "7c0481f19abc3346c778053a35dc4e8c4ffefae9a0406558fee56fa6553e7b13"
     },
     "docs/architecture/legal_documents_parsing.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "153bfad1066b1309404b92e06b21fa1484467b089693fc9fce4e477052619f32"
+      "sha256": "c45666dc7b373b2c0a89a24847745cae9bd4e2cf82626178fc6e9a32c8bb0b84"
     },
     "docs/architecture/libraries.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "3516b39c133cf931ed73518a57a7baff32f94d556ecca13f7fa157e287d5c242"
+      "sha256": "1a3ff193f4e2572f06e03f61d321d461a9535c5484b4ff433c7e521ed978de34"
     },
     "docs/ci_cd.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "e038de0a2b546a2e341671ddc488d0fc16661e6ae8d7ead4de4e494fe7a22fdc"
+      "sha256": "7f045ef064a05f6373ad93ad278360aec32fba4e9bbe4843a809b292e617aba1"
     },
     "docs/index.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "74d7249d54a19c8fc7ef18d41adca4da3f0306ff22b2301cecf07c0f20a05fa6"
+      "sha256": "bffa0c7bb170dc7c4c1dbfab65a50e9fa5271bc254208d90da98f7218f868d87"
     },
     "docs/tests/backend_unit.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "3f5b591c6ceb2b223b29b7afa669b0a5e41f2eaa8a5455f8eb8b437a31fa2b19"
+      "sha256": "26bf5ed4e21862958b2c36dbfab6e2b100a0bd82f0313193f967215684b840ba"
     },
     "docs/tests/e2e.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "2aaf130e362cb481c8c5a8c7e5818d3e50b49ee757fa3dab35f0eab449fae341"
+      "sha256": "eb85bd6d5a868b50987c892a12c2270eb24d1f286543135ccdc705f555c506bd"
     },
     "docs/tests/frontend.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "1152bcbdd5c6a60aa30c1307218ab2173c8ae7d35efac8d242116f68f1d02e9b"
+      "sha256": "562a1fce8f25aa7e6d722c113ad4dbf36d84c2a0b3437c1df5b7b87ee3576579"
     },
     "docs/tests/integration.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "408685c98290e405d3cae17509b6015d5a6006eddefa062b4c5401333172aef5"
+      "sha256": "6a773248220edae67aa2553308d475fe7451a7b241df3feaaa03be068e204f95"
     },
     "docs/tests/manual_e2e_test.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "8d20d38124a39bd381a184b4c0baca1eabab2a3ba903b7ee42f7cb32d7da8067"
+      "sha256": "73b7249314de864583c36175bf6889f3409d527d953050cd4e363a6c17468f66"
     },
     "docs/tests/mutation.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "cd96da78327fde125e6dc095a7990254e9d00f8616943f2a3ffff2a22e1776f1"
+      "sha256": "07bbf4670f131651470c2f1493d408bfc4c45e92cdfcb388f88aa85e3577d160"
     },
     "docs/tests/tests.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "c06eaa305889bf1cc843f0d4109872be3f5172eecfe5b3ba578ccac4a6b2834d"
+      "sha256": "a7c8cdbe30a27d82e8e184eccfa4765a3a8bd93aa2642d06c316aa3110189204"
     },
     "docs/workflow.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "4a7733f77670d4ed952c1cec76c0633dd453e7e018fd121c56aecd71363faba5"
+      "sha256": "954c6f4dde2104953115119a6bee7b63b70f42f81bed24514c82af8690d53981"
     },
     "justfile": {
       "executable": false,

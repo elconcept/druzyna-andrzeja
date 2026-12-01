@@ -5,13 +5,9 @@ with `backend="torch", lang=["iso:pl"]`. The container downloads the matching Po
 with `--rapidocr-backend-lang torch:pl`; initialization and conversion work without network access.
 TableFormer and layout analysis remain enabled with their existing defaults.
 
-Uploads are copied into a temporary directory in 1 MiB chunks. The directory is removed
-on success, conversion failure or copy failure. This removes the additional full-file Python
-`bytes` allocation; multipart storage and the temporary PDF still exist during conversion.
+The service copies uploads into a temporary directory in 1 MiB chunks. It removes the directory after success or after a copy or conversion failure. Multipart storage and the temporary PDF still exist during conversion, but Python no longer allocates an extra full-file `bytes` object.
 
-Document limits, timeouts and handling of partial conversions are tracked separately in
-[Extraction follow-ups](extraction_followups.md). Deployment and application concurrency
-are unchanged.
+This tuning uses the existing application and deployment concurrency. See [extraction follow-ups](extraction_followups.md) for document limits, timeouts and partial conversions.
 
 ## Benchmark method
 
@@ -27,15 +23,11 @@ models and dependencies:
 The parser result buffer is separate from the pipeline queue. Reducing the queue alone
 does not limit parser read-ahead. See [Docling PR 4804](https://github.com/docling-project/docling/pull/4804).
 
-Run each profile in a fresh process/container, **sequentially**, with the same CPU and memory
-limits and no other extraction jobs. The script initializes models, optionally converts a
-warmup PDF, and then measures `convert()` with `time.perf_counter()`. JSON serialization and
-writing comparison artifacts are outside the measured conversion time. A process-level
-peak RSS in MiB includes initialization, warmup and all earlier conversions; it is not an
-independent per-request peak or total Cloud Run instance memory. RSS after GC does not
-imply that model/native caches have been released.
+Run one profile at a time in a fresh process or container. Use the same CPU and memory limits and stop other extraction jobs. The script initializes models, optionally warms them up with a PDF, then times `convert()` with `time.perf_counter()`. Timing excludes JSON serialization and artifact writes.
 
-Example, from the repository root after building the extraction image:
+Peak RSS in MiB covers the entire process, including initialization, warmup and earlier conversions. It cannot measure an individual request or total Cloud Run instance memory. Native and model caches can survive garbage collection.
+
+After building the extraction image, run the benchmark from the repository root.
 
 ```bash
 mkdir -p /tmp/docling-timing
@@ -52,15 +44,9 @@ for profile in default compact balanced; do
 done
 ```
 
-Compare the output JSON files and SHA-256 hashes as well as time and RSS. All profiles keep
-OCR and table recognition enabled. The optional `--ocr-language ch` supports comparing the
-previous image containing the Chinese default model; use a separate output directory for
-that comparison. Do not change languages between profiles when isolating buffering effects.
+Compare conversion time, RSS, output JSON and SHA-256 hashes. Every profile enables OCR and table recognition. Keep the OCR language fixed to isolate buffering effects. To compare the previous image with its default Chinese model, use `--ocr-language ch` and a separate output directory.
 
-The integration suite checks both existing PDF/JSON fixtures and `polish-scan.pdf`, a synthetic
-image-only document containing Polish text. The scan has no text layer and verifies OCR of
-phrases with Polish diacritics. Its raster was generated with Pillow and DejaVu Sans; it does
-not contain user data. Its purpose is language/model validation, not a representative OCR benchmark.
+Integration tests cover the existing PDF/JSON fixtures and `polish-scan.pdf`. This synthetic document has no text layer or user data. Its Pillow and DejaVu Sans raster tests Polish diacritics. Use it to validate the OCR language and model, not to estimate typical OCR performance.
 
 ## Measurements on 2026-11-14
 
@@ -81,6 +67,4 @@ Every run produced the same output: 600 items, 4 tables, SHA-256 `a8b7fc7c…979
 A first `balanced` run (160.3 s / 205.1 s) overlapped with another extraction container on the
 same host and was discarded.
 
-Larger batches and buffers do not shorten conversion on 4 CPUs; the run-to-run spread is larger
-than the difference between profiles. The service uses `compact`, which lowers peak RSS by about
-1.1 GiB (≈29%) compared to the defaults without changing the output.
+The service uses `compact`. On 4 CPUs, it reduced peak RSS by about 1.1 GiB (≈29%) with the same output. Timing varied more between runs than between profiles. Larger batches and buffers showed no speed advantage in these measurements.

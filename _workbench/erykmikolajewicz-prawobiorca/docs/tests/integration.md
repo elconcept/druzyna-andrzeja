@@ -1,18 +1,12 @@
 # Integration tests
 
-Integration tests verify boundaries that unit tests cannot: API contracts, persistence, dependency wiring
-and background processing. Run `just test-integration`, or `just cov` to include backend unit tests and coverage.
+Integration tests cover API contracts, persistence, dependency wiring and background jobs. Run `just test-integration`, or `just cov` for both backend suites and coverage.
 
 ## Core scope and service boundaries
 
-Tests exercise the application from an HTTP request through to its response and stored effects.
-PostgreSQL with pgvector runs in a container; the API runs in the test process. A working Docker-compatible
-container runtime is required.
+Follow an HTTP request through the API and check its response and stored effects. Run the API in the test process and PostgreSQL with pgvector in a container. This requires a Docker-compatible runtime.
 
-Authentication and database operations stay real. Object storage and AI services are replaced,
-so these tests verify how `core` uses those services, rather than the behavior of the services themselves.
-Background processing tests schedule work through the application and execute the stored task to check
-that the API and worker agree on the task contract.
+Use real authentication and database operations. Replace object storage and AI services to test how `core` calls them. For background work, schedule the job through the application and execute the stored task to check the contract between the API and worker.
 
 Cover successful flows, HTTP error mapping and failures that could leave inconsistent data.
 Check the response, persisted state, scheduled work and interactions with external services where relevant.
@@ -23,13 +17,9 @@ Other tests should assert the fields relevant to their scenario.
 
 ## Isolation and database lifecycle
 
-Each test starts with an empty database and creates its own data, including any records normally inserted
-by migrations. Tests must not depend on execution order and do not clean up after themselves.
-Reuse shared data builders to avoid spreading schema details across scenarios.
+Each test starts with an empty database. Create the records it needs, including any that migrations normally insert. Use shared data builders and keep tests independent of run order.
 
-The database is cleared before each test instead of using a transaction rollback: the application commits
-its own transactions, and background task notifications must be committed to become visible.
-The container is shared to keep setup time down.
+The suite shares one container to save setup time and clears the database before each test. Tests need no teardown for their data. A transaction rollback cannot isolate them because the app commits its own transactions and background task notifications become visible only after commit.
 
 Tests and application code share an event loop because asynchronous database connections belong to the loop
 that created them. For the current setup, see the [pytest configuration](https://github.com/WMS-DEV/prawobiorca/blob/main/apps/core/pytest.ini)
@@ -45,8 +35,7 @@ Read their code for current names, dependencies and parameters.
 
 ## Extraction service
 
-The extraction service has its own integration suite against its built container image.
-From the repository root, run:
+Build the extraction image and run its integration suite from the repository root.
 
 ```bash
 just build-extraction

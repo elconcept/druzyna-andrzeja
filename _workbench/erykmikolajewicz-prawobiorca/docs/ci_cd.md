@@ -1,6 +1,6 @@
 # CI/CD
 
-GitHub Actions workflows live in `.github/workflows/` and are shared by two repositories. Jobs use `github.repository_id` to select where they run:
+The two repositories share `.github/workflows/`. Each job checks `github.repository_id` to determine where to run.
 
 | Repository | Role |
 | --- | --- |
@@ -9,7 +9,7 @@ GitHub Actions workflows live in `.github/workflows/` and are shared by two repo
 
 ## CI (`ci.yml`)
 
-Runs on PRs and pushes to `main` in the source repository. The `changes` job selects checks by changed paths, including shared configuration and workflow files.
+In the source repository, CI runs on PRs targeting `main` and pushes to `main`. The `changes` job selects checks for the affected paths, including shared configuration and workflows.
 
 | Job | Command | Checks |
 | --- | --- | --- |
@@ -20,27 +20,25 @@ Runs on PRs and pushes to `main` in the source repository. The `changes` job sel
 | `api-types` | `just api-types` | Regenerated OpenAPI schema and frontend client must match committed files. |
 | `workflows` | `just check-workflows` | zizmor security audit and actionlint (official image, pinned by digest in `justfile`). |
 | `containers` | `just check-containers` | hadolint for all `Containerfile` files (official image, pinned by digest in `justfile`). |
-| `deployment` | `just check-deployment` | Renders the `local`, `e2e` and `gcp` overlays, which detects broken patches, then runs checkov on the rendered `gcp` manifests, using the separate `deployment` dependency group. The security settings of `core`, the worker, `web`, migrations and PostgreSQL come from the shared base. |
+| `deployment` | `just check-deployment` | Renders `local`, `e2e` and `gcp` to detect broken patches. Runs checkov on the rendered `gcp` manifests with the `deployment` dependency group. The shared base defines security settings for `core`, the worker, `web`, migrations and PostgreSQL. |
 
 When the API changes, commit the output of `just api-types`: `apps/core/openapi.json` and `apps/web/src/api/generated/`. The commit hook regenerates these for changes in `apps/core/src/`.
 
 ## Documentation (`docs.yml`)
 
-Runs on PRs targeting `main` and pushes to `main` when `docs/`, `zensical.toml`, the root `pyproject.toml`,
-`uv.lock` or the documentation workflow changes. It builds the site with `uv run --locked --only-group docs zensical build --clean --strict`;
-warnings fail the check.
+The workflow runs on PRs targeting `main` and on pushes to `main` when `docs/`, `zensical.toml`, the root `pyproject.toml`, `uv.lock` or the workflow itself changes. It runs `uv run --locked --only-group docs zensical build --clean --strict`. Warnings fail the build.
 
-PRs only build the documentation. On pushes to `main`, the workflow also uploads the site artifact and deploys it
-to GitHub Pages through the `github-pages` environment. PR runs use read-only repository permissions, and each
-ref has its own concurrency group so a PR build cannot cancel publication from `main`.
+PRs build with read-only permissions. Pushes to `main` also upload the site and deploy to GitHub Pages through the `github-pages` environment. Separate concurrency groups per ref prevent a PR build from cancelling publication.
 
 See [Working on documentation](index.md#working-on-documentation) for local preview and build commands.
 
 ## Audits and mutation tests
 
-- **`audit.yml`** runs every Saturday at 04:00 Europe/Warsaw, on demand and on PRs changing dependency or audit configuration files. It runs `just audit-backend`, `just audit-frontend` and `just audit-licenses`. Each job uploads its text output as a separate `audit-<backend|frontend|licenses>-<run id>-<attempt>` artifact, retained for 30 days, including when the audit fails.
-- **License checks** cover Python runtime dependencies of `core` and `extraction` (pip-licenses) and frontend production dependencies (`pnpm licenses list --prod`). GPL, AGPL, SSPL and missing licenses fail; LGPL and MPL are allowed. A dual license passes if any alternative is allowed. Manually verified metadata omissions go in `ACCEPTED` in `scripts/check_licenses.py` (`taskiq-dependencies`: MIT).
-- **`mutation.yml`** runs for `core` and the frontend every Saturday at 04:00 Europe/Warsaw and on demand. Download the report artifacts to inspect surviving mutations and diffs; see [Weekly Report](tests/mutation.md#weekly-report).
+`audit.yml` and `mutation.yml` run every Saturday at 04:00 Europe/Warsaw and on demand. The audit also runs on PRs that change dependencies or audit configuration.
+
+- **Audit.** Each of `just audit-backend`, `just audit-frontend` and `just audit-licenses` saves its text output for 30 days, even on failure. Artifacts use `audit-<backend|frontend|licenses>-<run id>-<attempt>`.
+- **Licenses.** pip-licenses checks Python runtime dependencies in `core` and `extraction`. `pnpm licenses list --prod` covers production frontend dependencies. GPL, AGPL, SSPL and missing licenses fail. LGPL and MPL pass. For a dual license, one allowed option suffices. Record verified metadata omissions in `ACCEPTED` in `scripts/check_licenses.py` (for example, `taskiq-dependencies` uses MIT).
+- **Mutation tests.** Both `core` and the frontend produce reports. Download them to inspect surviving mutations and diffs. See the [weekly report](tests/mutation.md#weekly-report).
 
 ## DAST (`dast.yml`)
 
@@ -59,12 +57,9 @@ Active scanning is limited to 10 minutes as a guest and 15 minutes as a user, wi
 and a delay between requests. These are bounded scans, not a guarantee that every rule finishes.
 The scanner process has a 35-minute timeout and the whole workflow a 60-minute timeout.
 
-Download the `dast-<run id>-<attempt>` artifact for HTML/JSON findings, scanner and application logs;
-artifacts are retained for 30 days. Reports stay in the private repository and are not published
-as issues or mirrored files. During initial rollout, findings are **report-only**: scanner,
-setup and authentication errors fail the workflow, but vulnerability alerts do not. Review the
-first reports before introducing alert-based failure thresholds or documented exceptions.
-DAST is independent of the release workflow and does not block deployments.
+The private repository retains `dast-<run id>-<attempt>` for 30 days. Download it for HTML/JSON findings and scanner and application logs. Reports stay out of issues and mirrored files.
+
+During rollout, findings are report-only. Scanner, setup and authentication errors fail the workflow. Review early reports before setting alert thresholds or documenting exceptions. DAST runs independently of deployment.
 
 ### Scope and limitations
 
@@ -91,14 +86,13 @@ just dast
 just run-e2e-env-down
 ```
 
-Reports are written to `.cache/dast/report/`. The temporary credentials file is removed after the
-scanner exits and is not uploaded; reports may contain the disposable user's session data.
-Update `ZAP_IMAGE` in `scripts/dast/run.py`
-and validate the plan when upgrading ZAP.
+Find reports in `.cache/dast/report/`. They may contain session data for the disposable user. The runner deletes the temporary credentials file when the scanner exits and excludes it from uploads. When upgrading ZAP, update `ZAP_IMAGE` in `scripts/dast/run.py` and validate the plan.
 
 ## E2E (`e2e.yml`)
 
-Runs in the release repository on pushes to `main` and before each deployment. It builds `core` and `web`, scans the `core` image (see [Image vulnerability scan](#image-vulnerability-scan)), loads them into a kind cluster running on the runner's Docker, deploys the `e2e` overlay with `just deploy e2e` and runs Playwright. A failed deployment prints pod states, events and logs; failed tests add `core` and gateway logs and a Playwright report artifact. Results are visible in the public repository and are not reported back to the source repository. See [E2E tests](tests/e2e.md).
+In the release repository, E2E runs on pushes to `main` and before each deployment. The job builds `core` and `web`, [scans the core image](#image-vulnerability-scan) and loads both into a kind cluster on the runner's Docker. It deploys the `e2e` overlay with `just deploy e2e` and runs Playwright.
+
+Deployment failures print pod states, events and logs. Test failures add `core` and gateway logs and a Playwright report artifact. Read the results in the public repository. The source repository receives no status report. See [E2E tests](tests/e2e.md).
 
 The cluster node pulls the `embedding` image from GHCR, pinned by digest in `EMBEDDING_IMAGE`; see [Manually maintained images](#manually-maintained-images) when updating it.
 
@@ -110,16 +104,16 @@ To publish a production release from `main`:
 just release v1.2.3
 ```
 
-The command requires both repositories' `main` branches to point to the same commit. Publishing the release in the release repository starts CD; pushes and prereleases do not deploy.
+Both `main` branches must point to the same commit. Publishing a release in the release repository starts CD. Pushes and prereleases do not trigger deployment.
 
 1. Run E2E on the released commit.
 2. Wait for the repository owner's approval in the `production` environment (only `v*` tags allowed).
 3. Build `core` and `web`, then push them to Artifact Registry with commit SHA and `latest` tags.
 4. Run `just deploy gcp` with the SHA tags, see [Deployment script](#deployment-script). Deployments do not run in parallel (`concurrency` group).
 
-Production approval is the deployment safeguard: source repository administrators can read `MIRROR_TOKEN` and create releases, but cannot approve deployments. GCP authentication uses Workload Identity Federation restricted to `production`, configured by `scripts/cloud/github_cicd_init.sh`.
+Production approval is the deployment safeguard: source repository administrators can read `MIRROR_TOKEN` and create releases, but only the repository owner can approve a deployment. Workload Identity Federation restricts GCP authentication to `production`. See `scripts/cloud/github_cicd_init.sh`.
 
-Cloud Run services (`extraction`, `embedding`, `embedding-batch`) are deployed separately with their own scripts in `scripts/cloud/`.
+Deploy the Cloud Run services (`extraction`, `embedding`, `embedding-batch`) separately with their scripts in `scripts/cloud/`.
 
 ### Deployment script
 
@@ -129,16 +123,16 @@ Cloud Run services (`extraction`, `embedding`, `embedding-batch`) are deployed s
 just deploy gcp --context <kubectl context> --image core=<image> --image web=<image>
 ```
 
-1. Render the overlay once with the given images; all later steps use the same output.
-2. Apply configuration and dependencies (ConfigMap, Ingress, PostgreSQL, Services) and wait for their rollouts.
-3. Run Jobs one by one (migrations; the bucket and seed Jobs in the kind environments): delete the previous Job, apply the new one and wait until it succeeds or fails.
-4. Apply `core`, `core-worker` and `web` (and the gateway in the kind environments) and wait for their rollouts.
+1. Render the overlay once with the supplied images. Use that output for every step.
+2. Apply the ConfigMap, Ingress, PostgreSQL and Services. Wait for their rollouts.
+3. Run Jobs in order: migrations, then the bucket and seed Jobs in kind environments. For each Job, delete its predecessor, apply the new Job and wait for the result.
+4. Apply `core`, `core-worker`, `web` and the kind gateway where applicable. Wait for rollouts.
 
-Steps are selected by the `deploy-phase` label of a resource; resources without it belong to step 2. On failure the script prints pod states, events and logs, and exits with a non-zero code. Applications are not updated when a Job fails.
+The `deploy-phase` label selects the step. Resources without it run in step 2. On failure, the script prints pod states, events and logs and exits with a nonzero code. A failed Job stops deployment before application updates.
 
-The kubectl context is never taken from the current one: `local` and `e2e` deploy only to their kind clusters, `gcp` requires an explicit `--context`. `--render` prints the manifests without deploying, for example for `kubectl diff -f -`.
+Local and E2E deployments use only their own kind contexts. GCP requires an explicit `--context`. To inspect the manifests without deploying, use `--render`, for example with `kubectl diff -f -`.
 
-CD and manual deployments use the same script, so a release also applies configuration, Ingress and PostgreSQL changes. A configuration change creates a new `core-config-<hash>` ConfigMap; delete old ones manually when no rollback needs them.
+CD and manual releases use the same script for application, configuration, Ingress and PostgreSQL changes. A configuration change creates a new `core-config-<hash>` ConfigMap. Remove old ConfigMaps manually once rollbacks no longer need them.
 
 ### Rollback
 
@@ -152,9 +146,9 @@ An older image's migrations fail if the database already has a newer migration. 
 
 ## Mirror (`mirror.yml`)
 
-Every push to the source repository's `main` is mirrored to the release repository, triggering E2E. **Everything merged to `main` becomes public.** Other branches are not mirrored.
+**Everything merged to `main` becomes public.** Each push to the source repository's `main` mirrors that branch to the release repository and triggers E2E. Other branches stay private.
 
-The push is not forced: divergent history makes it fail. Check failures in the source repository; `just release` also detects an outdated mirror. Authentication uses `MIRROR_TOKEN`, a fine-grained PAT for the release repository with `Contents` and `Workflows` read/write permissions. Renew it before expiry.
+The mirror uses a regular push and fails if histories diverge. Inspect failures in the source repository. `just release` also detects a stale mirror. Renew `MIRROR_TOKEN` before expiry. This fine-grained PAT needs read/write access to `Contents` and `Workflows` in the release repository.
 
 Locally, `origin` points to the source repository. Add the release repository as fetch-only:
 
@@ -181,16 +175,18 @@ Other accepted findings:
 
 ### Image vulnerability scan
 
-`just scan-image <image> [engine]` saves the image to `.cache/trivy/image.tar` with `podman` (default) or `docker` and scans its packages with Trivy (official image, pinned by digest in `justfile`). HIGH and CRITICAL findings fail the scan, including those without a fix. The `extraction` image is scanned in CI on PRs, the `core` image in E2E, so a vulnerable `core` image blocks the release. `web`, `embedding` and pgvector are not scanned.
+`just scan-image <image> [engine]` exports an image to `.cache/trivy/image.tar` with `podman` (default) or `docker`. Trivy scans its packages using the official image pinned by digest in `justfile`. HIGH and CRITICAL findings fail the scan even when no fix exists.
+
+PR CI scans `extraction`. E2E scans `core`, so a failing `core` scan blocks release. The scan excludes `web`, `embedding` and pgvector.
 
 ```bash
 just build-core
 just scan-image prawobiorca/core
 ```
 
-Exceptions live in `.trivyignore.yaml`. Add one only for a finding without a fix whose vulnerable code the services do not reach. Each entry needs a `statement` explaining why and an `expired_at` date, at most three months ahead. An expired entry fails the scan again: check whether Debian has released a fix, then remove the entry or extend it with a reviewed statement. The file is shared by all scanned images, so a statement must hold for each of them.
+Record exceptions in `.trivyignore.yaml` only when no fix exists and the services cannot reach the vulnerable code. Each entry needs a `statement` that holds for every scanned image and an `expired_at` date within three months. On expiry the finding fails again. Check for a Debian fix before removing the exception or extending it with a reviewed statement.
 
-The `core` and `extraction` images are multi-stage: `uv`, the build and model downloads stay in the first stage, and the runtime image contains only the virtual environment (and models), without `pip`. The runtime stage runs `apt-get upgrade` to pick up Debian security fixes not yet in the base image. Buildx caches this layer until the base image changes; to apply newer fixes locally, rebuild with `podman image build --pull=always --no-cache`.
+The `core` and `extraction` runtime images contain the virtual environment and any models. The first build stage handles `uv`, build tools and model downloads. The runtime excludes `pip` and runs `apt-get upgrade` to pick up Debian fixes. Buildx caches this layer until the base changes. To pick up newer fixes locally, rebuild with `podman image build --pull=always --no-cache`.
 
 ### Manually maintained images
 
@@ -201,20 +197,11 @@ podman manifest create --all localhost/pgvector-mirror:0.8.7-pg18-trixie docker:
 podman manifest push --all localhost/pgvector-mirror:0.8.7-pg18-trixie docker://ghcr.io/erykmikolajewicz/pgvector:0.8.7-pg18-trixie
 ```
 
-The mirror preserves all upstream architectures. Keep `deploy/base/postgres.yaml`,
-`apps/core/scripts/dev.py` and the integration test image on the same pgvector version;
-GCP inherits the base image without a separate version override.
+The mirror preserves all upstream architectures. Use the same pgvector version in `deploy/base/postgres.yaml`, `apps/core/scripts/dev.py` and integration tests. GCP inherits the base version.
 
-The `0.8.7-pg18-trixie` update stays on PostgreSQL 18. Deploy the new database image before
-running migrations: migration `d9e2f7a1b6c4` updates the installed `vector` extension to `0.8.7`
-in existing databases. Its downgrade leaves the extension at `0.8.7`, since pgvector provides
-no downgrade scripts. Reverting application migrations does not make an older database image
-safe to restore; keep the updated image when rolling back application code.
+The `0.8.7-pg18-trixie` update keeps PostgreSQL 18. Deploy the database image **before** running migrations. Migration `d9e2f7a1b6c4` updates the installed `vector` extension to `0.8.7`. Its downgrade keeps that version because pgvector supplies no downgrade scripts. Keep the updated database image when rolling back application code.
 
-For `just dev`, an existing `postgres_db_prawobiorca` container keeps its original image.
-Stop the development processes and recreate that container with the new image before running
-migrations, preserving the named `pg-data` volume. The kind and GCP deployments replace the
-PostgreSQL pod when its image changes and keep the existing data volume.
+With `just dev`, an existing `postgres_db_prawobiorca` container keeps its original image. Stop the development processes and recreate it with the new image before migrating. Preserve the named `pg-data` volume. In kind and GCP, deployment replaces the PostgreSQL pod and keeps the existing volume.
 
 E2E uses a public `embedding` image. Rebuild and publish it whenever `apps/embedding/Containerfile` changes:
 

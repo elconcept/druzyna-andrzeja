@@ -4,63 +4,37 @@ For automated checks, releases and deployment, see [CI/CD](ci_cd.md).
 
 ## 1. Team Collaboration
 
-When additional team members join the project:
-
-- **Jira** is introduced for task and story management.
-- **Definition of Done:**
-    - A story is considered complete when its status is changed in Jira by project manager, 
-    - or after passing code review and integration tests (for backend-only features).
+When the team grows, use Jira for tasks and stories. The project manager marks a story complete in Jira. Backend-only features can also count as complete once they pass code review and integration tests.
 
 ## 2. Branching Model (Git)
 
-The repository maintains the following branches:
-
-- `main` – The only long-lived branch. Developers merge their changes directly into it, and it must always be ready to release.
-- `<jira number>` – Per task/subtask branches for implementing individual functionalities.
+Keep `main` ready to release. It is the only long-lived branch. Merge each feature branch into `main` and use a separate `<jira number>` branch per task or subtask.
 
 ## 3. Workflow
 
-- **Task Creation in Jira**  
-    Project Manager creates a new story (feature/task) in Jira.
-
-- **Working on the Task**  
-    A branch `<jira number>` is created e.g. 55, 78.  
-    The developer implements the feature and prepares unit tests.
-
-- **Integration Testing**  
-    A designated developer prepares integration tests for new or modified components.
-
-- **Merging to main**  
-    After development and testing, the feature branch is merged (PR) into `main` in `WMS-DEV/prawobiorca`.
-
-- **E2E/Manual Testing**  
-    E2E tests run automatically on `main` in the release repository after the merge. Manual testing is done as needed.
-
-- **Production Release**  
-    A release from `main` is deployed to the production environment according to business needs (e.g., new features, critical fixes), see [CD](ci_cd.md#cd-cdyml).
+1. The project manager creates a story in Jira for the feature or task.
+2. The developer creates the `<jira number>` branch (for example, 55 or 78), implements the feature and writes unit tests.
+3. A designated developer writes integration tests for new or changed components.
+4. After development and testing, merge the PR into `main` in `WMS-DEV/prawobiorca`.
+5. E2E tests run automatically on `main` in the release repository. Test manually as needed.
+6. Deploy from `main` when a feature or critical fix needs to reach production. See [CD](ci_cd.md#cd-cdyml).
 
 ### 3.1 Exceptions
 
-- Dedicated test branches may be used for urgent fixes observed in production; however, all changes must undergo full testing and code review before merging.
-- Optionally, Test Driven Development (TDD) can be applied—writing tests before code—though not required for every task.
+- For urgent production fixes, you may use a dedicated test branch. Complete the full tests and code review before merging.
+- Test-driven development (TDD) is optional. Write the tests first when it suits the task.
 
 ## 4. Additional Guidelines
 
-- Every change must undergo code review (including test quality).
+- Review every change, including the quality of its tests.
 - Unit and integration tests run on every PR to `main` and every push to `main`.
-- Branch protection is not available in `WMS-DEV/prawobiorca` on the current GitHub plan, so nothing blocks a direct push to `main`. Use PRs anyway and never force-push `main`.
-- Commit messages follow the **Conventional Commits** specification.
-- Every feature branch is named according to the Jira task number and description.
-- Documentation is updated as needed, at the latest in the sprint following feature implementation.
+- The current GitHub plan allows direct pushes to `main` in `WMS-DEV/prawobiorca`. Use PRs and never force-push `main`.
+- Follow Conventional Commits and name feature branches using the Jira task number and description.
+- Update documentation by the sprint after implementing a feature.
 
 ## 5. Commit Standard: Conventional Commits
 
-**Format:**
-
-`<type>: <description>`
-
-
-**Common commit types:**
+Write commit messages as `<type>: <description>`.
 
 - `feature` – New functionality
 - `bugfix` – Bug fix
@@ -70,8 +44,4 @@ The repository maintains the following branches:
 - `test` – Add or improve tests
 - `style` – Changes that don’t affect logic (e.g., formatting, whitespace)
 
-**Versioning and Commits:**
-
-- `bugfix`, `docs`, `test`, `style` – Increment the patch version (X.Y.Z)
-- `feature`, `refactor`, `chore` – Increment the minor version (X.Y.Z)
-- **Breaking changes:** Increment the major version (X.Y.Z). Breaking changes should be prepared over several commits on a dedicated branch.
+For version X.Y.Z, increase the patch number for `bugfix`, `docs`, `test` and `style`. Increase the minor number for `feature`, `refactor` and `chore`. For a breaking change, increase the major number and prepare the change over several commits on a dedicated branch.

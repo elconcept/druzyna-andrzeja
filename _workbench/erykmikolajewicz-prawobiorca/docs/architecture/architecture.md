@@ -2,12 +2,12 @@
 
 ## 1. Introduction and System Overview
 
-**Prawobiorca** is a web application providing intelligent legal search and document management capabilities. The system supports AI-assisted (semantic vector search) retrieval of legal acts, as well as case management and document drafting for authenticated users.
+Prawobiorca uses semantic vector search to find legal acts and their provisions. Signed-in users can manage documents and cases and draft applications.
 
-The whole application lives in a single repository. Its implementation is described in two dedicated sections:
+The backend and frontend share one repository.
 
-- [Backend](backend.md): services, background processing, API conventions, Clean Architecture layers and import rules.
-- [Frontend](frontend.md): the Vue application, its stack, project structure, API integration and development commands.
+- [Backend](backend.md) covers services, background jobs, API conventions, Clean Architecture layers and import rules.
+- [Frontend](frontend.md) covers the Vue stack, project layout, API integration and development commands.
 
 ## 2. Repository Layout
 
@@ -16,7 +16,7 @@ The whole application lives in a single repository. Its implementation is descri
 - `scripts/` – scripts for running the application locally and deploying it to the cloud.
 - `docs/` – this documentation.
 
-Code shared between applications, such as the generated API client, will be moved to `packages/` next to `apps/` once a second application needs it.
+When a second application needs shared code such as the generated API client, move it to `packages/` next to `apps/`.
 
 ## 3. System Components
 
@@ -50,20 +50,18 @@ flowchart TD
     Browser -->|"File upload/download via presigned URLs"| Storage
 ```
 
-The frontend uses the `core` REST API under `/api`. File transfers go directly between the browser and object storage using URLs issued by the API. Backend services handle indexing and generation in the background.
-
-See [Backend](backend.md#2-services-and-communication) for the detailed service diagram and responsibilities, and [Frontend](frontend.md#5-api-integration) for browser-side API integration.
+The browser calls `core` under `/api`. For file transfers, the API issues URLs so the browser can read and write directly to object storage. The worker handles indexing and generation in the background. See [service responsibilities](backend.md#2-services-and-communication) and [frontend API integration](frontend.md#5-api-integration).
 
 ## 4. Deployment Environments
 
 - **Cloud (GCP / Google Cloud Platform)**: containerized workloads, with scale-to-zero for compute services to limit resource use when idle.
 - **Local**: the same workloads in a [kind](https://kind.sigs.k8s.io) cluster, with PostgreSQL, RustFS and the compute services running inside it. E2E tests use a second, disposable cluster.
 
-The frontend is served at `/` behind the same ingress as the API. It is stateless from the deployment point of view; session cookies are issued by `core`.
+The ingress serves the stateless frontend at `/` and routes API requests to `core`, which issues session cookies.
 
 ### Manifests (`deploy/`)
 
-Every environment is deployed from the same Kustomize structure by `scripts/deploy.py`:
+`scripts/deploy.py` deploys each environment from the same Kustomize structure.
 
 - `base/` – portable Kubernetes shared by all environments: `core`, `core-worker`, the migrations Job, `web` and PostgreSQL. It contains nothing specific to GKE.
 - `overlays/gcp` – GKE patches (Secret Manager CSI volume, service account, spot nodes, Ingress with managed certificates) and the Cloud Run, Vertex AI and Cloud Storage configuration.
@@ -72,12 +70,12 @@ Every environment is deployed from the same Kustomize structure by `scripts/depl
 - `overlays/e2e` – `kind` with `extraction` and the LLM scaled to zero, plus the seed Job.
 - `kind/cluster.yaml` – the kind cluster: host ports 8080 and 9000, and the host directory with LLM models.
 
-Rules shared by the environments:
+All environments share these conventions.
 
-- **Images**: manifests use the logical names `prawobiorca/<app>` without a registry or tag; the deployment script always replaces them.
-- **Configuration**: the `core-config` ConfigMap is generated from `config.env` files, overlays override single keys. Its name contains a content hash, so a configuration change rolls the pods.
-- **Secrets**: always files in `/mnt/secrets-store`, from Secret Manager on GCP and from a plain `Secret` elsewhere. No secrets are passed through environment variables.
+- Use `prawobiorca/<app>` in manifests without a registry or tag. The deployment script replaces each name.
+- Generate the `core-config` ConfigMap from `config.env` files. Overlays override individual keys. The content hash in its name triggers a pod rollout when values change.
+- Mount secrets as files under `/mnt/secrets-store`. GCP uses Secret Manager. Other environments use a Kubernetes `Secret`. Keep secrets out of environment variables.
 
-A deployment to another Kubernetes cluster is a new overlay over `base/`, reusing the service definitions from `overlays/kind`.
+To deploy to another Kubernetes cluster, add an overlay on `base/` and reuse the service definitions in `overlays/kind`.
 
 See [CI/CD](../ci_cd.md) for deployment workflows, [Backend](backend.md) for service-specific deployment details, and [Frontend](frontend.md#6-build-and-deployment) for the frontend container and routing.

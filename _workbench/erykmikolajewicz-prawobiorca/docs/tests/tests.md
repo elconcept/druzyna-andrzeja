@@ -1,7 +1,6 @@
 # Testing strategy
 
-Tests check observable behavior. Refactoring that preserves behavior should not require rewriting tests.
-Developers add tests alongside functionality and fixes, choosing the smallest test scope that can verify the behavior.
+Add tests with each feature or fix. Use the smallest scope that verifies the observable behavior. The tests should still pass after a refactor that preserves that behavior.
 
 ## Test levels
 
@@ -16,17 +15,11 @@ Developers add tests alongside functionality and fixes, choosing the smallest te
 
 ## One place for each rule
 
-Business rules, such as access policies and status transitions of domain objects, belong in domain unit tests.
-Use case tests cover orchestration: decisions about scheduling work, reactions to failures and delivery limits.
-Integration tests verify that these parts work together and expose the expected API contract.
+Use domain unit tests for business rules such as access policies and status transitions. Test scheduling, failure handling and delivery limits in use case tests. Integration tests check how the parts work together through the API.
 
-For example, test the combinations of users and resource visibility in the access policy tests.
-An integration test then checks that the endpoint enforces that policy and returns the correct HTTP status.
-It does not need to repeat the entire policy matrix. A use case that only passes data between an endpoint
-and a repository can be covered by integration tests alone.
+For example, cover combinations of user and resource visibility in access policy tests. At the endpoint, check that the policy applies and the HTTP status is correct. Integration tests alone can cover a use case that simply passes data between an endpoint and a repository.
 
-Frontend tests cover the behavior visible to the user. Keep E2E scenarios few: detailed rules and error cases
-belong in the faster backend and frontend suites.
+Frontend tests cover user-visible behavior. Keep E2E scenarios few and cover detailed rules and errors in the faster backend and frontend suites.
 
 ## Running tests
 
@@ -48,12 +41,9 @@ See [CI/CD](../ci_cd.md) for the checks required in each repository.
 
 ## Coverage and review
 
-Backend coverage combines unit and integration tests, so code covered through the API counts too.
-Frontend coverage excludes the generated API client. Both suites enforce a 90% threshold in CI;
-the precise settings live in their configuration files.
+Both suites enforce 90% coverage in CI. Backend coverage combines unit and integration tests, including code exercised through the API. Frontend coverage excludes the generated client. See each suite's configuration for exact settings.
 
-Coverage shows execution, not the strength of assertions. Review whether a test would fail if the behavior
-were broken. [Mutation tests](mutation.md) help investigate this without treating their score as proof of correctness.
+Check whether the test would fail if the behavior broke. Coverage tells you which code ran. [Mutation tests](mutation.md) can expose weak assertions, though their score alone cannot establish correctness.
 
 ## Maintaining test documentation
 

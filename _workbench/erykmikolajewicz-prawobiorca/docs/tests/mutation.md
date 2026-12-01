@@ -1,16 +1,12 @@
 # Mutation tests
 
-Mutation tests change application code and check whether tests detect the change.
-Use them to find weak assertions and missing cases. Surviving mutations need review: some expose a gap,
-while others preserve the relevant behavior, such as a changed log message.
+Mutation tests change application code to see which changes the tests catch. Review survivors for weak assertions or missing cases. Some changes, such as a different log message, preserve the behavior you care about.
 
-Mutation tests are optional locally and run separately from the default CI checks.
-Survivors do not fail the command; setup, execution and report-generation errors do.
+Run mutation tests locally as needed. CI runs them separately. Setup, execution and report errors fail the command. Surviving mutations alone leave it successful.
 
 ## Backend
 
-The backend uses mutmut. Its dependencies are installed by the mutation command.
-Run from the repository root, with source paths relative to `apps/core`:
+The mutation command installs mutmut and its dependencies. Run it from the repository root with source paths relative to `apps/core`.
 
 ```bash
 just test-mutation src/core_service/domain/services/case_access.py
@@ -18,12 +14,10 @@ just test-mutation src/core_service/domain/services/regulation_access.py --tests
 just test-mutation src/core_service --max-children 4 --fresh
 ```
 
-The default test selection is `tests/unit`; `--tests` accepts pytest paths, node IDs and selection options.
-Code covered only by integration tests can therefore be reported as `no tests`.
-Runs reuse cached results when inputs have not changed; use `--fresh` to discard previous results.
-Linux or macOS is required; use WSL on Windows.
+By default, mutmut runs `tests/unit`. Code covered only by integration tests may appear as `no tests`. Pass pytest paths, node IDs or selection options with `--tests`.
+Runs reuse cached results for unchanged inputs. Use `--fresh` to discard them. Run on Linux, macOS or WSL on Windows.
 
-Inspect the latest selection with:
+Inspect the latest selection with these commands.
 
 ```bash
 just mutation-results
@@ -50,9 +44,7 @@ just test-mutation-frontend --force
 just mutation-report-frontend
 ```
 
-Arguments are forwarded to Stryker. Quote globs and select application sources only:
-`--mutate` replaces the default selection, including its exclusions. `--testFiles` can restrict the tests
-used to assess a module. Adjust the worker count with `--concurrency` when needed.
+The command passes arguments to Stryker. Quote globs. Select only application sources because `--mutate` replaces the defaults and their exclusions. Use `--testFiles` to restrict the tests and `--concurrency` to adjust the worker count.
 
 The default scope covers TypeScript and Vue component scripts, excluding generated API code, tests
 and type declarations. Vue templates and styles are outside its scope.
@@ -80,15 +72,8 @@ tests for meaningful behavior gaps rather than internal calls that merely raise 
 
 ## Weekly report
 
-The `Mutation tests` workflow runs both suites in the source repository every Saturday
-at 04:00 Europe/Warsaw, and through **Actions → Mutation tests → Run workflow**.
-The backend suite runs from scratch. The frontend suite reuses Stryker incremental results from the
-latest successful run, stored as the `frontend-mutation-incremental-<hash>` artifact for 90 days.
-The hash covers `pnpm-lock.yaml`, the Stryker and Vitest configuration and the Vue ignorer, so changing
-any of them starts a full run; a full frontend run takes about 2.5 hours.
-Summaries are displayed on the workflow run page. Download the `core-mutation-<run-id>-<attempt>`
-and `frontend-mutation-<run-id>-<attempt>` artifacts within 30 days for detailed results and logs.
+The `Mutation tests` workflow runs both suites in the source repository every Saturday at 04:00 Europe/Warsaw. To start it manually, select **Actions → Mutation tests → Run workflow**.
 
-Backend artifacts include surviving diffs; frontend artifacts include the interactive HTML report.
-Execution logs help diagnose runs that fail before complete results are produced.
-Reports identify the tested commit and do not compare automatically with previous runs.
+The backend always runs from scratch. The frontend reuses the latest successful run's `frontend-mutation-incremental-<hash>` artifact, retained for 90 days. Changes to `pnpm-lock.yaml`, the Stryker or Vitest configuration, or the Vue ignorer change the hash and trigger a full run (about 2.5 hours).
+
+Read the summaries on the workflow run page. Within 30 days, download `core-mutation-<run-id>-<attempt>` for surviving diffs or `frontend-mutation-<run-id>-<attempt>` for the interactive HTML report. Both contain detailed results and execution logs, including logs from incomplete runs. Reports identify the tested commit. Compare runs manually.
