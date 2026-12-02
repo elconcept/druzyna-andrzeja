@@ -19,7 +19,7 @@ The team plans a **Dean's Office Simulator** so students can practice before vis
 - `apps/extraction/` - extracts structured text from PDFs.
 - `apps/embedding/` - OpenVINO Model Server image with the embedding model baked in.
 - `apps/web/` - Vue 3 frontend application.
-- `deploy/` - Kubernetes manifests: a shared Kustomize base with overlays for GCP, the local kind cluster and E2E.
+- `deploy/` - Kubernetes manifests: a shared Kustomize base with overlays for GCP, the club's on-premises k3s server, the local kind cluster and E2E.
 - `scripts/` - helper scripts for running the app locally and deploying it to the cloud.
 - `docs/` - developer documentation.
 
@@ -56,7 +56,7 @@ just run-locally
 ```
 The command creates the `prawobiorca` cluster if needed, builds all service images, loads changed images and deploys the app. The LLM runs on CPU.
 
-On first run, the cluster loads about 4.5 GB of images. The LLM downloads its model (about 20 GB) to `.llm-models` in the background and needs about 20 GB of RAM.
+On first run, the cluster loads about 4.5 GB of images. The LLM downloads its model, Qwen 3.5 9B (about 6 GB), to `.llm-models` in the background and needs about 8 GB of RAM.
 
 The cluster and `just dev` share the Podman volumes `pg-data` and `rustfs-data` for the database and object storage. Stop one mode before starting the other. The scripts enforce this.
 

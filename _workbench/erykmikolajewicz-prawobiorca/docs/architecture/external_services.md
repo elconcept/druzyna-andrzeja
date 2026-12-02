@@ -69,8 +69,8 @@ The database schema fixes the vector length. Re-embed all regulations when chang
 All deployments use the same OpenAI-compatible chat client. They differ in URL, model name and authentication.
 
 - **GCP.** Vertex AI serves Gemini 3.5 Flash-Lite (`google/gemini-3.5-flash-lite`). It bills per token, so there is no idle LLM charge or separate LLM deployment. The `eu` endpoint (`aiplatform.eu.rep.googleapis.com`) keeps processing in the EU. The `core` Workload Identity needs `roles/aiplatform.user` for its OAuth access token.
-- **On-premises.** OVMS serves the int4 OpenVINO IR build of Qwen 3.6 35B A3B (`OpenVINO/Qwen3.6-35B-A3B-int4-ov`). This mixture-of-experts model uses about 3B active parameters per token. Continuous batching and PagedAttention support CPU and Intel iGPU inference without a custom app.
-- **Local development.** OVMS serves the smaller `OpenVINO/Qwen3.5-9B-int4-ov`.
+- **On-premises (the club's server).** OVMS serves the int4 OpenVINO IR build of Qwen 3.6 35B A3B (`OpenVINO/Qwen3.6-35B-A3B-int4-ov`). This mixture-of-experts model uses about 3B active parameters per token. Continuous batching and PagedAttention serve it on CPU without a custom app.
+- **Local development.** OVMS serves the dense `OpenVINO/Qwen3.5-9B-int4-ov` (about 6 GB) in `just dev` and `just run-locally`, so a developer machine does not need the 20 GB of RAM of the on-premises model.
 
 ### Scope of Use
 

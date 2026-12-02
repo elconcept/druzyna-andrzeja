@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm
+spec:
+  template:
+    spec:
+      containers:
+        - name: llm
+          args:
+            - --source_model=OpenVINO/Qwen3.6-35B-A3B-int4-ov
+            - --model_name=qwen-3.6-35b
+            - --model_repository_path=/models
+            - --task=text_generation
+            - --target_device=CPU
+            - --rest_port=8080

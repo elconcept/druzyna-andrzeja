@@ -28,7 +28,7 @@ The application keeps a copy of the template name (`template_name`). Deleting th
 | Adapter | Responsibility |
 | --- | --- |
 | `LlmApplicationWriter` (`src/core_service/infrastructure/ai_services/application_writer.py`) | Renders `src/core_service/infrastructure/ai_services/prompts/application.md` with Jinja2, template instructions and case data. Uses `LlmChat` for content. A separate `write_name` call uses `src/core_service/infrastructure/ai_services/prompts/application_name.md`. |
-| `LlmChat` (`src/core_service/infrastructure/ai_services/llm_chat.py`) | Calls the OpenAI-compatible chat endpoint on Vertex AI (GCP) or the OVMS `llm` container (local and on-premises, host port 8083 and cluster port 8080). |
+| `LlmChat` (`src/core_service/infrastructure/ai_services/llm_chat.py`) | Calls the OpenAI-compatible chat endpoint on Vertex AI (GCP) or the OVMS `llm` container (on-premises and local, port 8083 in `just dev` and 8080 in the cluster). |
 | `DocxApplicationRenderer` (`src/core_service/infrastructure/docx/docx_renderer.py`) | Renders the DOCX from storage in a `SandboxedEnvironment` and returns `bytes`. Inputs include field values, `current_date` and `paragraphs` (`CURRENT_DATE_TEMPLATE_VARIABLE` and `CONTENT_TEMPLATE_VARIABLE`). |
 | `SqlaApplicationsRepository` (`src/core_service/infrastructure/relational_db/repositories/applications.py`) | Stores applications in `applications`. Deleting a case cascades to its applications. |
 | `S3ApplicationsStorage` (`src/core_service/infrastructure/object_storage/repository.py`) | Stores DOCX files under `applications/{id}`. |
@@ -135,8 +135,8 @@ An administrator can generate a template description of 1–3 sentences covering
 | Environment | Model | Notes |
 | --- | --- | --- |
 | **GCP** | `google/gemini-3.5-flash-lite` (Vertex AI) | Serverless, billed per token. The `eu` multi-region (`aiplatform.eu.rep.googleapis.com`) processes data only within the EU. Requires `roles/aiplatform.user` (`scripts/cloud/cloud_inith.sh`). |
-| **On-premise** | `OpenVINO/Qwen3.6-35B-A3B-int4-ov` (OVMS, `qwen-3.6-35b`) | `deploy/overlays/kind/llm.yaml`, on CPU in the local kind cluster. Mixture of experts, about 3B active parameters. |
-| **Local development** | `OpenVINO/Qwen3.5-9B-int4-ov` (OVMS, `qwen-3.5-9b`) | `apps/core/scripts/dev.py`, a lighter model for testing. |
+| **On-premise** | `OpenVINO/Qwen3.6-35B-A3B-int4-ov` (OVMS, `qwen-3.6-35b`) | `deploy/overlays/onprem/llm.yaml`, on CPU of the club's k3s server. Mixture of experts, about 3B active parameters, about 20 GB of RAM. |
+| **Local development** | `OpenVINO/Qwen3.5-9B-int4-ov` (OVMS, `qwen-3.5-9b`) | `apps/core/scripts/dev.py` and `deploy/components/self-hosted/llm.yaml` (kind), on CPU. Dense, about 6 GB. |
 
 Previously tested: `OpenVINO/Qwen2.5-7B-Instruct-int4-ov`, `OpenVINO/gemma-2b-it-int8-ov` (no `system` role, limited Polish corpus), `OpenVINO/gemma-4-E4B-it-int8-ov` (`Segmentation fault` in OVMS 2026.3), `google/gemma-4-26b-a4b-it-maas` and `OpenVINO/gemma-4-26b-a4b-it-int4-ov` (replaced by Gemini 3.5 Flash-Lite and Qwen 3.6 35B A3B for better results).
 

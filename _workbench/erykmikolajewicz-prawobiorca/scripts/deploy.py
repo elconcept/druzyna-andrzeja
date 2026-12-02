@@ -26,6 +26,7 @@ class Environment:
 
 ENVIRONMENTS = {
     "gcp": Environment(job_phases=("migrations",)),
+    "onprem": Environment(job_phases=("migrations", "bucket")),
     "local": Environment(job_phases=("migrations", "bucket"), context="kind-prawobiorca"),
     "e2e": Environment(job_phases=("migrations", "bucket", "seed"), context="kind-prawobiorca-e2e"),
 }
@@ -145,7 +146,7 @@ def main():
         metavar="NAME=REFERENCE",
         help="image replacing the logical prawobiorca/NAME, for example core=registry/core:tag",
     )
-    parser.add_argument("--context", help="kubectl context, required for gcp and fixed for the kind environments")
+    parser.add_argument("--context", help="kubectl context, required outside the kind environments")
     parser.add_argument("--render", action="store_true", help="print the rendered manifests instead of deploying them")
     arguments = parser.parse_args()
 

@@ -6,7 +6,7 @@
       "sha256": "1981e5a18d78db57904a9b1789f9314ce335e974320520fd58215ceca331c07c"
     }
   },
-  "revision": "e13ff0f507f6106647c37e58f29d89cb66f90dbe",
+  "revision": "29c9672a745937a1572ac8d5a9f02f1a34436eff",
   "url": "https://github.com/erykmikolajewicz/prawobiorca.git",
   "version": 1,
   "workbench": {
@@ -93,7 +93,7 @@
     "README.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "903edbce604f067bec0f29426c0a7817154d4663e7b247f0f8e4890a087e7bdc"
+      "sha256": "74e2233d3f7344b3fc54beae87fb4e2655e4dc12c7d50e882101129007bb464c"
     },
     "apps/core/.env.example": {
       "executable": false,
@@ -218,7 +218,7 @@
     "apps/core/scripts/dev.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "0b37213ddedcbd1eabbe0d9fd9c4fc38e3c73c17485d125ba86a4964142d236c"
+      "sha256": "928d6706d0fecbd82726dde31cd60908421cd69b01016288357ee77cd1ca0a80"
     },
     "apps/core/scripts/export_openapi.py": {
       "executable": false,
@@ -1848,7 +1848,7 @@
     "apps/web/pnpm-lock.yaml": {
       "executable": false,
       "kind": "file",
-      "sha256": "57fe7ad4db6653efa05bcd44c97eca8a9fa4b66c825145c2c84fe12e0f03240d"
+      "sha256": "ece7218508880feb9870565483c99cf8540995f5b16d5e8a072da72f32d06ab3"
     },
     "apps/web/pnpm-workspace.yaml": {
       "executable": false,
@@ -3060,6 +3060,31 @@
       "kind": "file",
       "sha256": "75124704aab9ae6e6b9452a4f704739df790ef33d18241fbb1fefcc269e1ddee"
     },
+    "deploy/components/self-hosted/embedding.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "b751e7552498722f496dcce9531a06da516b0b3a88b9622bd826a5c5006fa8c9"
+    },
+    "deploy/components/self-hosted/extraction.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "6c8d783c6bbb323fb099dc96f09d474971871e82d1c4c2ab74852cd4294d5160"
+    },
+    "deploy/components/self-hosted/kustomization.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "bd2fd26504cbaf21497c517bf63c24912707ca777ed8b2061b9a9b62fb12e699"
+    },
+    "deploy/components/self-hosted/llm.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "359556593a147bf1f9e6092be181b939802315a4198905c0d87ac2b8c2bf7437"
+    },
+    "deploy/components/self-hosted/rustfs.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "bb25e13f78a20fbcf09d5c1f1a283973f284c9aa956f83076b51e099bc0baa59"
+    },
     "deploy/gcp/artifact-registry-cleanup-policy.json": {
       "executable": false,
       "kind": "file",
@@ -3133,17 +3158,7 @@
     "deploy/overlays/kind/config.env": {
       "executable": false,
       "kind": "file",
-      "sha256": "46c369ad436445c70107b7129cdc3c4a59010b9577aa6cd30e6baadf841c7110"
-    },
-    "deploy/overlays/kind/embedding.yaml": {
-      "executable": false,
-      "kind": "file",
-      "sha256": "b751e7552498722f496dcce9531a06da516b0b3a88b9622bd826a5c5006fa8c9"
-    },
-    "deploy/overlays/kind/extraction.yaml": {
-      "executable": false,
-      "kind": "file",
-      "sha256": "6c8d783c6bbb323fb099dc96f09d474971871e82d1c4c2ab74852cd4294d5160"
+      "sha256": "4f7e00ccfd5def1a9eca2b4ef4d51a1fac8a553ce1db52acff28a8e61f9cf54c"
     },
     "deploy/overlays/kind/gateway.yaml": {
       "executable": false,
@@ -3153,12 +3168,17 @@
     "deploy/overlays/kind/kustomization.yaml": {
       "executable": false,
       "kind": "file",
-      "sha256": "94d9d60a7688bed102f1c9638f46c4fd5d046821191874ff3da3334d29a69bf1"
+      "sha256": "debf2c1d3729a7204c5f7efb368903ab259701d1923258c4a2c65cf50a3309f0"
     },
-    "deploy/overlays/kind/llm.yaml": {
+    "deploy/overlays/kind/llm-models-claim.yaml": {
       "executable": false,
       "kind": "file",
-      "sha256": "eb29664f02b370c1c82e065954429ca825a78ab7ffb6e0a47045d9afa36a0cf9"
+      "sha256": "34f1036b9a157df24c3cafd600c2bc6e6d5858bf7bcef0bc5132f9ec63bdfe25"
+    },
+    "deploy/overlays/kind/llm-models.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "997b621ab2555253eba122ee4cbcd5da35e35f06b34c6f2fe95b54aaab07c45d"
     },
     "deploy/overlays/kind/nginx.conf": {
       "executable": false,
@@ -3168,7 +3188,7 @@
     "deploy/overlays/kind/rustfs.yaml": {
       "executable": false,
       "kind": "file",
-      "sha256": "eaad45b3dc03967e5687c90f838741a4739bcac11482cea496aeecf9470c4d3a"
+      "sha256": "11e819cf130306b85f35df8b117c8d67c55b979f5dc15dd0f8f00b04d89494d2"
     },
     "deploy/overlays/local/dev-volume-claims.yaml": {
       "executable": false,
@@ -3185,10 +3205,35 @@
       "kind": "file",
       "sha256": "5725b7847d515ce63de80145c22ecaa2305b5e714499a3409564172880290a3f"
     },
+    "deploy/overlays/onprem/config.env": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "8ca2e1f76be88c432dff96da7453bc3a5def6759c357cfd0efea18c27eec3966"
+    },
+    "deploy/overlays/onprem/ingress.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "d53c4809ad3a3437fdd90d430b55c84a0162d2029000909b924eaba8bf4a24ba"
+    },
+    "deploy/overlays/onprem/kustomization.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "261479b0908111b2a9a6c4bbb2d896d3797dc193a12050ff6d1aa9c1a0ee1a47"
+    },
+    "deploy/overlays/onprem/llm.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "6635be399b8e4bdf254f0e0519591ae2c1488a71af6f828afe469cdacb6cf165"
+    },
+    "deploy/overlays/onprem/rustfs.yaml": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "f850707b6dea169ae72aa92ed6ee8763692285ab90b9e0f62dd2a6948056f959"
+    },
     "docs/ai.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "c522c282ffb0b9bef02cb5bc0dca45c867863045e86ce4cd755b8337a9a6952e"
+      "sha256": "76afe0f78aa26d10929055958ea71ac6bdd61e1acf28d581d4b0b0c70a752fbc"
     },
     "docs/app_logic.md": {
       "executable": false,
@@ -3198,12 +3243,12 @@
     "docs/architecture/architecture.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "cc8e70942f911783ff80a1a7ab6c64aaf76767e5bdec15eb4b0ba9f4ff34767f"
+      "sha256": "a40845fa392fcaa7a093863ba95601143f1962bf611fe39d359585a05fc57e70"
     },
     "docs/architecture/backend.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "b54b79f9caa765f613868d2b0e8e087b89cada52ff070395ae69706345f05936"
+      "sha256": "7f4b721e22eb5aa5d9420f4b63fcb523b1a7efe2300bead9750097db0868fdb3"
     },
     "docs/architecture/coding_rules.md": {
       "executable": false,
@@ -3213,7 +3258,7 @@
     "docs/architecture/external_services.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "22ab56543e53bd29eac6e90dea6d9cc6d25808e2d8406e7d3983cd3f9da8adde"
+      "sha256": "f03fc4473a3c3f6ff27eeaf7d2b46ea438fc4678602c2d866bc7659f9ef899ab"
     },
     "docs/architecture/extraction_followups.md": {
       "executable": false,
@@ -3243,7 +3288,7 @@
     "docs/ci_cd.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "7f045ef064a05f6373ad93ad278360aec32fba4e9bbe4843a809b292e617aba1"
+      "sha256": "818088668ad5cde3f2e78565f67039445953f9f9feecf96f7cda84398731b891"
     },
     "docs/index.md": {
       "executable": false,
@@ -3293,7 +3338,7 @@
     "justfile": {
       "executable": false,
       "kind": "file",
-      "sha256": "6909247407cc646d99b99b74962144a5b4989e2f81307a39edd8cffe3dcb74c4"
+      "sha256": "a95a71c25de4e434ed039958917c7ae3793f409bbd680da80186dcbffca99615"
     },
     "pyproject.toml": {
       "executable": false,
@@ -3353,7 +3398,7 @@
     "scripts/deploy.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "d33c568ad93ff32cc20a74124ff8b6015255c5cceca269d47ed1c0d9ae4f30a2"
+      "sha256": "32dab3f14d4e6d88cfbaa0b5dc7cd0c7e85235392174f9273eddb93bbd63b7ad"
     },
     "scripts/local/run.py": {
       "executable": false,

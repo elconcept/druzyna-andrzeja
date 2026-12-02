@@ -22,8 +22,8 @@ spec:
         - name: llm
           image: docker.io/openvino/model_server:2026.4.1
           args:
-            - --source_model=OpenVINO/Qwen3.6-35B-A3B-int4-ov
-            - --model_name=qwen-3.6-35b
+            - --source_model=OpenVINO/Qwen3.5-9B-int4-ov
+            - --model_name=qwen-3.5-9b
             - --model_repository_path=/models
             - --task=text_generation
             - --target_device=CPU
@@ -35,9 +35,8 @@ spec:
               mountPath: /models
       volumes:
         - name: llm-models
-          hostPath:
-            path: /var/lib/llm-models
-            type: Directory
+          persistentVolumeClaim:
+            claimName: llm-models
 
 ---
 apiVersion: v1
@@ -51,3 +50,15 @@ spec:
   ports:
     - port: 8080
       targetPort: 8080
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: llm-models
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 30Gi

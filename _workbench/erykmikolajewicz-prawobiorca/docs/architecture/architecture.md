@@ -12,7 +12,7 @@ The backend and frontend share one repository.
 ## 2. Repository Layout
 
 - `apps/` – deployable applications, each built into its own container image: `core` (main API and Taskiq worker), `extraction`, `embedding` and `web` (frontend).
-- `deploy/` – Kubernetes manifests: a shared Kustomize base with overlays for GCP, the local kind cluster and E2E.
+- `deploy/` – Kubernetes manifests: a shared Kustomize base with overlays for GCP, the club's on-premises k3s server, the local kind cluster and E2E.
 - `scripts/` – scripts for running the application locally and deploying it to the cloud.
 - `docs/` – this documentation.
 
@@ -55,7 +55,8 @@ The browser calls `core` under `/api`. For file transfers, the API issues URLs s
 ## 4. Deployment Environments
 
 - **Cloud (GCP / Google Cloud Platform)**: containerized workloads, with scale-to-zero for compute services to limit resource use when idle.
-- **Local**: the same workloads in a [kind](https://kind.sigs.k8s.io) cluster, with PostgreSQL, RustFS and the compute services running inside it. E2E tests use a second, disposable cluster.
+- **On-premises**: the club's server running [k3s](https://k3s.io), with PostgreSQL, RustFS and the compute services inside the cluster and a larger LLM on CPU.
+- **Local**: the same workloads in a [kind](https://kind.sigs.k8s.io) cluster with a smaller LLM on CPU. E2E tests use a second, disposable cluster.
 
 The ingress serves the stateless frontend at `/` and routes API requests to `core`, which issues session cookies.
 
@@ -65,7 +66,9 @@ The ingress serves the stateless frontend at `/` and routes API requests to `cor
 
 - `base/` – portable Kubernetes shared by all environments: `core`, `core-worker`, the migrations Job, `web` and PostgreSQL. It contains nothing specific to GKE.
 - `overlays/gcp` – GKE patches (Secret Manager CSI volume, service account, spot nodes, Ingress with managed certificates) and the Cloud Run, Vertex AI and Cloud Storage configuration.
-- `overlays/kind` – shared by the kind environments: an nginx gateway on `localhost:8080`, RustFS on `localhost:9000`, `embedding`, `extraction`, the LLM on CPU and a test `Secret`.
+- `components/self-hosted` – a Kustomize component with the services GCP replaces with managed ones: `embedding`, `extraction`, RustFS with its bucket Job and the OVMS `llm` with Qwen 3.5 9B on CPU, keeping models in the `llm-models` volume.
+- `overlays/onprem` – the club's k3s server: `self-hosted` with Qwen 3.6 35B A3B and a Traefik Ingress for the application and RustFS hosts. The domain and TLS are placeholders (`prawobiorca.example`, Secret `prawobiorca-tls`). Create the `prawobiorca-secrets` Secret on the server; it is not in the repository.
+- `overlays/kind` – shared by the kind environments: `self-hosted`, an nginx gateway on `localhost:8080`, RustFS on `localhost:9000`, LLM models from `.llm-models` and a test `Secret`.
 - `overlays/local` – `kind` with PostgreSQL and RustFS data in the Podman volumes of `just dev`, mounted into the cluster node by `scripts/local/run.py`.
 - `overlays/e2e` – `kind` with `extraction` and the LLM scaled to zero, plus the seed Job.
 - `kind/cluster.yaml` – the kind cluster: host ports 8080 and 9000, and the host directory with LLM models.
@@ -76,6 +79,6 @@ All environments share these conventions.
 - Generate the `core-config` ConfigMap from `config.env` files. Overlays override individual keys. The content hash in its name triggers a pod rollout when values change.
 - Mount secrets as files under `/mnt/secrets-store`. GCP uses Secret Manager. Other environments use a Kubernetes `Secret`. Keep secrets out of environment variables.
 
-To deploy to another Kubernetes cluster, add an overlay on `base/` and reuse the service definitions in `overlays/kind`.
+To deploy to another Kubernetes cluster, add an overlay on `base/` with the `self-hosted` component.
 
 See [CI/CD](../ci_cd.md) for deployment workflows, [Backend](backend.md) for service-specific deployment details, and [Frontend](frontend.md#6-build-and-deployment) for the frontend container and routing.

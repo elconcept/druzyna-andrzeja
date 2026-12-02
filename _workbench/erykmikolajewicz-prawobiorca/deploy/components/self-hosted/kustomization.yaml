@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - embedding.yaml
+  - extraction.yaml
+  - rustfs.yaml
+  - llm.yaml
+
+configMapGenerator:
+  - name: rustfs-bucket
+    files:
+      - ../../../apps/core/scripts/create_bucket.py

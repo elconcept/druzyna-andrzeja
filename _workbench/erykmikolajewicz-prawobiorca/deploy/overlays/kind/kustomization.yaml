@@ -4,10 +4,14 @@ kind: Kustomization
 resources:
   - ../../base
   - gateway.yaml
-  - rustfs.yaml
-  - embedding.yaml
-  - extraction.yaml
-  - llm.yaml
+  - llm-models.yaml
+
+components:
+  - ../../components/self-hosted
+
+patches:
+  - path: rustfs.yaml
+  - path: llm-models-claim.yaml
 
 configMapGenerator:
   - name: core-config
@@ -17,9 +21,6 @@ configMapGenerator:
   - name: nginx-config
     files:
       - nginx.conf
-  - name: rustfs-bucket
-    files:
-      - ../../../apps/core/scripts/create_bucket.py
 
 secretGenerator:
   - name: prawobiorca-secrets

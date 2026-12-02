@@ -70,8 +70,10 @@ On GCP, `scripts/cloud/deploy_extraction.sh` deploys the service to Cloud Run wi
 The worker uses the OpenAI-compatible chat completions API to draft DOCX applications (*wnioski*) and generate regulation descriptions for semantic search. See the [AI module](../ai.md).
 
 - On GCP, Vertex AI serves Gemini 3.5 Flash-Lite (`google/gemini-3.5-flash-lite`) in the `eu` multi-region. Processing stays in the EU and billing is per token. The worker uses its Workload Identity OAuth token (`LLM_SERVICE_USE_GOOGLE_AUTH=true`) without a separate LLM deployment.
-- On-premises, OVMS serves Qwen 3.6 35B A3B (`OpenVINO/Qwen3.6-35B-A3B-int4-ov`, about 3B active parameters). On first start it downloads the model from Hugging Face into a persistent volume. Restarts reuse it. With `--target_device=AUTO` and `/dev/dri` passed through, it uses an available Intel iGPU or falls back to CPU.
-- For local development, `apps/core/scripts/dev.py` starts OVMS with the smaller Qwen 3.5-9B.
+- On the club's k3s server (`deploy/overlays/onprem`), OVMS serves Qwen 3.6 35B A3B (`OpenVINO/Qwen3.6-35B-A3B-int4-ov`, about 3B active parameters). On first start it downloads the model from Hugging Face into a persistent volume. Restarts reuse it.
+- Locally, `apps/core/scripts/dev.py` and the kind cluster (`components/self-hosted`) serve the smaller, dense Qwen 3.5 9B (`OpenVINO/Qwen3.5-9B-int4-ov`).
+
+Every environment runs OVMS on CPU (`--target_device=CPU`). Server processors usually have no integrated GPU or only a weak Xe-LP one. On an i7-13650HX, the CPU has about 3.4 times the peak compute of its 16 EU iGPU, and both share the same memory bandwidth. Int4 weights already use the CPU's INT8 instructions (AVX-VNNI) through dynamic quantization. Int8 weights processed prompts at the same speed and generated tokens 23% slower, using 3 GB more RAM.
 
 ---
 

@@ -111,12 +111,10 @@ def main():
     run_container_if_not_running("extraction", "-p 127.0.0.1:8082:8080 prawobiorca/extraction")
     run_container_if_not_running(
         "llm",
-        "-p 127.0.0.1:8083:8080 --device /dev/dri"
-        " --group-add $(stat -c '%g' /dev/dri/render* | head -n1) -v llm-model:/models"
-        " docker.io/openvino/model_server:2026.4.0-gpu"
+        "-p 127.0.0.1:8083:8080 -v llm-model:/models docker.io/openvino/model_server:2026.4.1"
         " --source_model=OpenVINO/Qwen3.5-9B-int4-ov --model_name=qwen-3.5-9b"
         " --model_repository_path=/models --task=text_generation"
-        " --target_device=AUTO --rest_port=8080",
+        " --target_device=CPU --rest_port=8080",
     )
 
     worker = run_worker()

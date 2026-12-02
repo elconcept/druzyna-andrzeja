@@ -20,7 +20,7 @@ In the source repository, CI runs on PRs targeting `main` and pushes to `main`. 
 | `api-types` | `just api-types` | Regenerated OpenAPI schema and frontend client must match committed files. |
 | `workflows` | `just check-workflows` | zizmor security audit and actionlint (official image, pinned by digest in `justfile`). |
 | `containers` | `just check-containers` | hadolint for all `Containerfile` files (official image, pinned by digest in `justfile`). |
-| `deployment` | `just check-deployment` | Renders `local`, `e2e` and `gcp` to detect broken patches. Runs checkov on the rendered `gcp` manifests with the `deployment` dependency group. The shared base defines security settings for `core`, the worker, `web`, migrations and PostgreSQL. |
+| `deployment` | `just check-deployment` | Renders `local`, `e2e`, `onprem` and `gcp` to detect broken patches. Runs checkov on the rendered `gcp` manifests with the `deployment` dependency group. The shared base defines security settings for `core`, the worker, `web`, migrations and PostgreSQL. |
 
 When the API changes, commit the output of `just api-types`: `apps/core/openapi.json` and `apps/web/src/api/generated/`. The commit hook regenerates these for changes in `apps/core/src/`.
 
@@ -117,7 +117,7 @@ Deploy the Cloud Run services (`extraction`, `embedding`, `embedding-batch`) sep
 
 ### Deployment script
 
-`scripts/deploy.py` deploys every environment (`gcp`, `local`, `e2e`) from `deploy/overlays/`; see [Manifests](architecture/architecture.md#manifests-deploy):
+`scripts/deploy.py` deploys every environment (`gcp`, `onprem`, `local`, `e2e`) from `deploy/overlays/`; see [Manifests](architecture/architecture.md#manifests-deploy):
 
 ```bash
 just deploy gcp --context <kubectl context> --image core=<image> --image web=<image>
@@ -125,12 +125,12 @@ just deploy gcp --context <kubectl context> --image core=<image> --image web=<im
 
 1. Render the overlay once with the supplied images. Use that output for every step.
 2. Apply the ConfigMap, Ingress, PostgreSQL and Services. Wait for their rollouts.
-3. Run Jobs in order: migrations, then the bucket and seed Jobs in kind environments. For each Job, delete its predecessor, apply the new Job and wait for the result.
+3. Run Jobs in order: migrations, then the bucket Job in self-hosted environments and the seed Job in E2E. For each Job, delete its predecessor, apply the new Job and wait for the result.
 4. Apply `core`, `core-worker`, `web` and the kind gateway where applicable. Wait for rollouts.
 
 The `deploy-phase` label selects the step. Resources without it run in step 2. On failure, the script prints pod states, events and logs and exits with a nonzero code. A failed Job stops deployment before application updates.
 
-Local and E2E deployments use only their own kind contexts. GCP requires an explicit `--context`. To inspect the manifests without deploying, use `--render`, for example with `kubectl diff -f -`.
+Local and E2E deployments use only their own kind contexts. GCP and on-premises require an explicit `--context`. To inspect the manifests without deploying, use `--render`, for example with `kubectl diff -f -`.
 
 CD and manual releases use the same script for application, configuration, Ingress and PostgreSQL changes. A configuration change creates a new `core-config-<hash>` ConfigMap. Remove old ConfigMaps manually once rollbacks no longer need them.
 
