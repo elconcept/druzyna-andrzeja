@@ -6,7 +6,7 @@
       "sha256": "1981e5a18d78db57904a9b1789f9314ce335e974320520fd58215ceca331c07c"
     }
   },
-  "revision": "29c9672a745937a1572ac8d5a9f02f1a34436eff",
+  "revision": "41d90c073dfd33e9b2d01724d025a02c94e29cd6",
   "url": "https://github.com/erykmikolajewicz/prawobiorca.git",
   "version": 1,
   "workbench": {
@@ -1538,7 +1538,7 @@
     "apps/core/tests/unit/domain/services/test_security.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "8cd7b8f6be4d0e640eb37eba63ba6c830cde72524cb7472b597206c3f632bd35"
+      "sha256": "5136bae5dfd0febdbd6a1fa4b8490bcca6bbcbe78dce226016061b1d0f4a0391"
     },
     "apps/core/tests/unit/domain/services/test_usage_budgets.py": {
       "executable": false,
@@ -1668,7 +1668,7 @@
     "apps/core/uv.lock": {
       "executable": false,
       "kind": "file",
-      "sha256": "9b4aeca3f4bcf17f04da826180767d84c294f93a31b486187212da54003b071c"
+      "sha256": "15a5925a4a110cb9be33bcf0c4b5e0de24a34606d8ed6e40f3b4a79f8283d885"
     },
     "apps/embedding/Containerfile": {
       "executable": false,
@@ -1763,7 +1763,7 @@
     "apps/extraction/uv.lock": {
       "executable": false,
       "kind": "file",
-      "sha256": "5bc3ac0c20e667df93fb6fc5d1e5d8f8f7c2057242e026e671fa4e2e8a2b5216"
+      "sha256": "2b99d2c26801981860765da5a12bc3121b3bb14694044cfdf871e5b9bc5d468d"
     },
     "apps/web/.editorconfig": {
       "executable": false,
@@ -1838,7 +1838,7 @@
     "apps/web/package.json": {
       "executable": false,
       "kind": "file",
-      "sha256": "f4e7c1b348cb35d154fdbb2b8357f3536f5687351e30fbba4d058d976c78a7ba"
+      "sha256": "bafb8a9c7f94f551461c9cbd8e9de4f2b6b8501b6a63c79f8965d77e84fc9ec3"
     },
     "apps/web/playwright.config.ts": {
       "executable": false,
@@ -1848,7 +1848,7 @@
     "apps/web/pnpm-lock.yaml": {
       "executable": false,
       "kind": "file",
-      "sha256": "ece7218508880feb9870565483c99cf8540995f5b16d5e8a072da72f32d06ab3"
+      "sha256": "db15d18476d6a98ba5b262c7eda603c8f2a3e389e6b940cd18fc4b5af83e1e5c"
     },
     "apps/web/pnpm-workspace.yaml": {
       "executable": false,
@@ -2603,7 +2603,7 @@
     "apps/web/src/components/organisms/__tests__/GeneratePdfForm.spec.ts": {
       "executable": false,
       "kind": "file",
-      "sha256": "eba55e0d4b5db1d37a9561f174844a5f18189cd2234fd30f9eff0769b0714f71"
+      "sha256": "859c3d49f04cf2598e421240e19119406696ef42978baa9cb4cba7ff8dfdc0ee"
     },
     "apps/web/src/components/organisms/__tests__/PinnedDocumentsList.spec.ts": {
       "executable": false,
@@ -2624,6 +2624,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "3d5fdcf2fac8cca9ccb39e7cff9114991b1798bab8e70741f32ef1c51f746953"
+    },
+    "apps/web/src/components/organisms/__tests__/SearchResultsToc.spec.ts": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "74628eb536ce6c475368f90873331de1a1ef00f06f01d37b4f498c77f13f7185"
     },
     "apps/web/src/components/organisms/__tests__/SidebarContent.spec.ts": {
       "executable": false,
@@ -2878,12 +2883,12 @@
     "apps/web/src/pages/__tests__/McpClientsPage.spec.ts": {
       "executable": false,
       "kind": "file",
-      "sha256": "3de2113f27bc62bdd8382db91b66ac86ec055c6ebdb17429a25024f2e1647b4f"
+      "sha256": "302d4107199914b03a65fb2aae4a69d5fb86465befa7474796abe6214ee622de"
     },
     "apps/web/src/pages/__tests__/OAuthConsentPage.spec.ts": {
       "executable": false,
       "kind": "file",
-      "sha256": "6523102262104eab04e905e2aec7dbaeefce55195233aa02043c8469a429a26b"
+      "sha256": "d4e16b20e6dab94452184770e89c0d9fe364a94827d0fdc57dc2824592f30f3f"
     },
     "apps/web/src/pages/__tests__/OrganizationsPage.spec.ts": {
       "executable": false,
@@ -2948,7 +2953,7 @@
     "apps/web/src/utils/__tests__/error.spec.ts": {
       "executable": false,
       "kind": "file",
-      "sha256": "6ba64feb342faf169e914c896209e84ef9ffd7d07290b97b248c89bbb43cae18"
+      "sha256": "f9fbcf59a0ddb6f0607d5228699461fd033d0291670396aa16a90594e8bc92aa"
     },
     "apps/web/src/utils/__tests__/pageMeta.spec.ts": {
       "executable": false,
@@ -2958,7 +2963,7 @@
     "apps/web/src/utils/__tests__/searchResults.spec.ts": {
       "executable": false,
       "kind": "file",
-      "sha256": "e799f7cb0cd568a2ee88eef0c6e82f9fe5408d2c3f90b6de1002365bae798202"
+      "sha256": "f8a73b833d78c218eae90064a8f107e04bf7dee0f41fb1270802d782536049ea"
     },
     "apps/web/src/utils/__tests__/storage.spec.ts": {
       "executable": false,

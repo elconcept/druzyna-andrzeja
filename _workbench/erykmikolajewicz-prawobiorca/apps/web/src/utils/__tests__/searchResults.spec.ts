@@ -152,6 +152,22 @@ describe('buildTableOfContents', () => {
     ])
   })
 
+  it('links an entry that appears again to its first section', () => {
+    const groups = groupResultsByHeader([
+      section('1', 'Rozdział 1 > Art. 1', 'Zakres ustawy'),
+      section('2', 'Rozdział 1'),
+      section('3', 'Rozdział 1 > Art. 1', 'Inny zakres'),
+    ])
+
+    const [article] = buildTableOfContents(groups)[0]!.children
+
+    expect(article).toMatchObject({
+      groupId: 'result-group-0',
+      summaryLabel: 'Zakres ustawy',
+      summary: 'Opis 1',
+    })
+  })
+
   it('leaves out sections without a header', () => {
     const groups = groupResultsByHeader([section('1', null), section('2', 'Art. 1')])
 

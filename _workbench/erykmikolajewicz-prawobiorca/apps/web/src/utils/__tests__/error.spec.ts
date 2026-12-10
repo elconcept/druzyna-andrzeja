@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { AxiosError } from 'axios'
 import { ElMessage } from 'element-plus'
 import { createHttpError, createNetworkError } from '@/__tests__/factories'
 import { SessionExpiredError } from '@/api/sessionExpiry'
@@ -89,6 +90,18 @@ describe('error utils', () => {
   it('getApiErrorMessage reports a connection problem when there is no response', () => {
     expect(getApiErrorMessage(createNetworkError(), { defaultMessage: 'Nie udało się.' })).toBe(
       'Nie można połączyć się z serwerem. Sprawdź połączenie sieciowe.',
+    )
+  })
+
+  it('getApiErrorMessage reports a generic error for a request that was not sent', () => {
+    expect(getApiErrorMessage(new AxiosError('Invalid request'))).toBe(
+      'Wystąpił błąd. Spróbuj ponownie.',
+    )
+  })
+
+  it('getApiErrorMessage reports too many requests for 429 with a text body', () => {
+    expect(getApiErrorMessage(createHttpError(429, 'Too Many Requests'))).toBe(
+      'Zbyt wiele żądań. Spróbuj ponownie później.',
     )
   })
 

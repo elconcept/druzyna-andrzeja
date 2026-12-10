@@ -290,6 +290,19 @@ describe('GeneratePdfForm', () => {
       await vi.waitFor(() => expect(shownErrors()).toEqual(['To pole jest wymagane.']))
     })
 
+    it('keeps the parameters closed when only the description is missing', async () => {
+      const wrapper = mountForm({})
+
+      await chooseTemplate('Wniosek o urlop')
+      await findField('Numer indeksu:')!.find('input').setValue('123456')
+      await returnToCase()
+      await submit(wrapper)
+
+      expect(wrapper.emitted('generate-pdf')).toBeUndefined()
+      await vi.waitFor(() => expect(shownErrors()).toEqual(['Opisz swoją sytuację.']))
+      expect(dialog().isVisible()).toBe(false)
+    })
+
     it.each(['12345', '1234567', 'a123456'])(
       'rejects the value %s that does not match the whole field pattern',
       async (indexNumber) => {

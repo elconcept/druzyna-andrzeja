@@ -6,6 +6,7 @@ import jwt
 import pytest
 from pydantic import SecretStr
 
+from core_service.domain.consts import MAX_PASSWORD_BYTES
 from core_service.domain.exceptions.users import InvalidAccessToken
 from core_service.domain.services.security import (
     create_access_token,
@@ -15,6 +16,7 @@ from core_service.domain.services.security import (
     hash_token,
     url_safe_authorization_token_length,
     verify_password,
+    verify_token_hash,
 )
 from core_service.domain.value_objects.auth import AccessTokenClaims
 from tests.consts import SESSION_ID, STRONG_PASSWORD, USER_ID
@@ -92,6 +94,13 @@ def test_hash_refresh_token_is_deterministic():
     assert len(hash_token(refresh_token)) == 64
 
 
+def test_verify_token_hash():
+    token = generate_authorization_token()
+
+    assert verify_token_hash(token, hash_token(token))
+    assert not verify_token_hash(generate_authorization_token(), hash_token(token))
+
+
 def test_generate_authorization_token_length():
     assert len(generate_authorization_token()) == url_safe_authorization_token_length
 
@@ -102,6 +111,18 @@ def test_password_hashing_round_trip():
 
     assert verify_password(password, hashed_password)
     assert not verify_password(SecretStr("OtherPassword12;"), hashed_password)
+
+
+def test_verify_password_accepts_password_of_max_length():
+    password = SecretStr("a" * MAX_PASSWORD_BYTES)
+
+    assert verify_password(password, hash_password(password))
+
+
+def test_verify_password_rejects_password_exceeding_max_length():
+    hashed_password = hash_password(SecretStr("a" * MAX_PASSWORD_BYTES))
+
+    assert not verify_password(SecretStr("a" * (MAX_PASSWORD_BYTES + 1)), hashed_password)
 
 
 def test_decode_access_token_with_non_uuid_subject():

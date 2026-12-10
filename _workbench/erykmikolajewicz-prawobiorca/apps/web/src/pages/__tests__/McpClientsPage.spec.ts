@@ -33,6 +33,15 @@ function shownInputValues(wrapper: Awaited<ReturnType<typeof mountPage>>) {
     .map((input) => (input.element as HTMLInputElement).value)
 }
 
+async function deleteClient(wrapper: Awaited<ReturnType<typeof mountPage>>, name: string) {
+  const row = wrapper
+    .findAll('.el-table__row')
+    .find((tableRow) => tableRow.find('td').text() === name)!
+  await row.find('.el-button--danger').trigger('click')
+  await confirmPopconfirm()
+  await flushPromises()
+}
+
 describe('McpClientsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -85,6 +94,57 @@ describe('McpClientsPage', () => {
 
     expect(deleteOauthClient).toHaveBeenCalledExactlyOnceWith('client-1')
     expect(shownMessages('success')).toEqual(['Klient MCP został usunięty.'])
+    expect(getOauthClients).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the dialog open when a client can not be created', async () => {
+    vi.mocked(createOauthClient).mockRejectedValue(createHttpError(500))
+    const wrapper = await mountPage()
+
+    await findButton('Dodaj klienta')!.trigger('click')
+    await wrapper.find(NAME_INPUT).setValue('Claude Code')
+    await findButton('Zapisz')!.trigger('click')
+    await flushPromises()
+
+    expect(shownMessages('error')).toEqual(['Nie udało się dodać klienta MCP.'])
+    expect(wrapper.find('.created-client').exists()).toBe(false)
+    expect(findButton('Zapisz')!.classes()).not.toContain('is-loading')
+  })
+
+  it('hides the secret only after deleting the client it belongs to', async () => {
+    const createdClient = {
+      id: 'client-2',
+      name: 'Claude Code',
+      createDate: '2026-11-23T10:00:00Z',
+    }
+    vi.mocked(createOauthClient).mockResolvedValue({ id: 'client-2', secret: 'top-secret' })
+    const wrapper = await mountPage()
+    await findButton('Dodaj klienta')!.trigger('click')
+    await wrapper.find(NAME_INPUT).setValue('Claude Code')
+    vi.mocked(getOauthClients).mockResolvedValue([...CLIENTS, createdClient])
+    await findButton('Zapisz')!.trigger('click')
+    await flushPromises()
+
+    vi.mocked(getOauthClients).mockResolvedValue([createdClient])
+    await deleteClient(wrapper, 'Claude')
+
+    expect(shownInputValues(wrapper)).toEqual(['client-2', 'top-secret'])
+
+    vi.mocked(getOauthClients).mockResolvedValue([])
+    await deleteClient(wrapper, 'Claude Code')
+
+    expect(deleteOauthClient).toHaveBeenLastCalledWith('client-2')
+    expect(wrapper.find('.created-client').exists()).toBe(false)
+  })
+
+  it('informs when a client can not be deleted', async () => {
+    vi.mocked(deleteOauthClient).mockRejectedValue(createHttpError(500))
+    const wrapper = await mountPage()
+
+    await deleteClient(wrapper, 'Claude')
+
+    expect(shownMessages('error')).toEqual(['Nie udało się usunąć klienta MCP.'])
+    expect(getOauthClients).toHaveBeenCalledOnce()
   })
 
   it('informs when clients can not be loaded', async () => {
