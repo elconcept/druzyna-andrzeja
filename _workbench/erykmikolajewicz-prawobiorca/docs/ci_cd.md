@@ -36,7 +36,8 @@ See [Working on documentation](index.md#working-on-documentation) for local prev
 
 `audit.yml` and `mutation.yml` run every Saturday at 04:00 Europe/Warsaw and on demand. The audit also runs on PRs that change dependencies or audit configuration.
 
-- **Audit.** Each of `just audit-backend`, `just audit-frontend` and `just audit-licenses` saves its text output for 30 days, even on failure. Artifacts use `audit-<backend|frontend|licenses>-<run id>-<attempt>`.
+- **Audit.** Each of `just audit-backend`, `just audit-frontend` and `just audit-licenses` saves its text output for 30 days, even on failure. Artifacts use `audit-<backend|frontend|licenses>-<run id>-<attempt>`. `just audit-backend` audits the root, `core` and `extraction` projects even when an earlier one fails, and runs `uv audit` with `--no-cache`: uv keeps OSV advisories in its cache indefinitely, so a cached advisory could keep an `--ignore-until-fixed` exception active after a fix is released.
+- **Images.** Outside PRs, the audit builds `core`, `web` and `extraction` from the Buildx cache and [scans them](#image-vulnerability-scan) with a fresh Trivy database.
 - **Licenses.** pip-licenses checks Python runtime dependencies in `core` and `extraction`. `pnpm licenses list --prod` covers production frontend dependencies. GPL, AGPL, SSPL and missing licenses fail. LGPL and MPL pass. For a dual license, one allowed option suffices. Record verified metadata omissions in `ACCEPTED` in `scripts/check_licenses.py` (for example, `taskiq-dependencies` uses MIT).
 - **Mutation tests.** Both `core` and the frontend produce reports. Download them to inspect surviving mutations and diffs. See the [weekly report](tests/mutation.md#weekly-report).
 
@@ -90,7 +91,7 @@ Find reports in `.cache/dast/report/`. They may contain session data for the dis
 
 ## E2E (`e2e.yml`)
 
-In the release repository, E2E runs on pushes to `main` and before each deployment. The job builds `core` and `web`, [scans the core image](#image-vulnerability-scan) and loads both into a kind cluster on the runner's Docker. It deploys the `e2e` overlay with `just deploy e2e` and runs Playwright.
+In the release repository, E2E runs on pushes to `main` and before each deployment. The job builds `core` and `web`, [scans the core and web images](#image-vulnerability-scan) and loads both into a kind cluster on the runner's Docker. It deploys the `e2e` overlay with `just deploy e2e` and runs Playwright.
 
 Deployment failures print pod states, events and logs. Test failures add `core` and gateway logs and a Playwright report artifact. Read the results in the public repository. The source repository receives no status report. See [E2E tests](tests/e2e.md).
 
@@ -170,14 +171,14 @@ Other accepted findings:
 
 - **hadolint** (`.hadolint.yaml`): `DL3008` — Debian removes old apt versions; `DL3059` — separate `RUN` layers for caching; `DL3066` — non-numeric usernames.
 - **checkov** (`.checkov.yaml`): `CKV_K8S_43` — images are deployed by immutable SHA tags, not digests; `CKV_K8S_15` — default pull policy with immutable tags; `CKV_K8S_21` — `default` namespace; `CKV2_K8S_6` — no network policies. Resource annotations explain worker probe exemptions (no HTTP endpoint) and PostgreSQL UID 999 (owns existing data).
-- **Dependency audit**: checkov's `asteval` is overridden to a fixed version in `pyproject.toml`. `ecdsa` (`PYSEC-2026-1325`) is ignored with `--ignore-until-fixed`: it affects signing, while checkov only verifies external-check signatures. The audit reports it again once a fix exists.
+- **Dependency audit**: checkov's `asteval` is overridden to a fixed version in `pyproject.toml`. `ecdsa` (`PYSEC-2026-1325`) is ignored with `--ignore-until-fixed`: it affects signing, while checkov only verifies external-check signatures. The audit reports it again once a fix exists. `orjson` (`PYSEC-2026-4403`–`4406`) is ignored the same way: it comes only from checkov (`checkov → cloudsplaining → policy-sentry`), which calls `orjson.loads()` on bundled IAM definitions and our own rendered manifests, never on external input.
 - **Trivy** (`.trivyignore.yaml`): unfixed Debian packages of the Python base image; see [Image vulnerability scan](#image-vulnerability-scan).
 
 ### Image vulnerability scan
 
 `just scan-image <image> [engine]` exports an image to `.cache/trivy/image.tar` with `podman` (default) or `docker`. Trivy scans its packages using the official image pinned by digest in `justfile`. HIGH and CRITICAL findings fail the scan even when no fix exists.
 
-PR CI scans `extraction`. E2E scans `core`, so a failing `core` scan blocks release. The scan excludes `web`, `embedding` and pgvector.
+PR CI scans `extraction`. E2E scans `core` and `web`, so a failing scan blocks release. The weekly audit scans all three images. The scan excludes `embedding` and pgvector.
 
 ```bash
 just build-core
@@ -186,7 +187,7 @@ just scan-image prawobiorca/core
 
 Record exceptions in `.trivyignore.yaml` only when no fix exists and the services cannot reach the vulnerable code. Each entry needs a `statement` that holds for every scanned image and an `expired_at` date within three months. On expiry the finding fails again. Check for a Debian fix before removing the exception or extending it with a reviewed statement.
 
-The `core` and `extraction` runtime images contain the virtual environment and any models. The first build stage handles `uv`, build tools and model downloads. The runtime excludes `pip` and runs `apt-get upgrade` to pick up Debian fixes. Buildx caches this layer until the base changes. To pick up newer fixes locally, rebuild with `podman image build --pull=always --no-cache`.
+The `core` and `extraction` runtime images contain the virtual environment and any models. The first build stage handles `uv`, build tools and model downloads. The runtime excludes `pip` and runs `apt-get upgrade` to pick up Debian fixes. Buildx caches this layer until the base changes. The `web` runtime runs `apk upgrade` as root on the unprivileged nginx base and then switches back to its user (UID 101). To pick up newer fixes locally, rebuild with `podman image build --pull=always --no-cache`.
 
 ### Manually maintained images
 

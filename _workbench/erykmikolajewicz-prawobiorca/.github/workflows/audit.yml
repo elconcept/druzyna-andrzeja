@@ -15,6 +15,8 @@ on:
       - justfile
       - scripts/check_licenses.py
       - .github/workflows/audit.yml
+      - .github/actions/setup-tools/**
+      - .github/actions/setup-frontend/**
 
 jobs:
   backend:
@@ -95,3 +97,30 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
+
+  images:
+    if: github.repository_id == '1120768327' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [core, web, extraction]
+    env:
+      IMAGE: prawobiorca/${{ matrix.app }}:audit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-tools
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: apps/${{ matrix.app }}
+          file: apps/${{ matrix.app }}/Containerfile
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+      - run: docker buildx prune --all --force
+      - run: just scan-image "$IMAGE" docker

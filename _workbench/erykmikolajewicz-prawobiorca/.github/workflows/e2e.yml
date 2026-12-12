@@ -52,6 +52,7 @@ jobs:
           tags: localhost/prawobiorca/web:e2e
           cache-from: type=gha,scope=web
           cache-to: type=gha,scope=web,mode=max
+      - run: just scan-image localhost/prawobiorca/web:e2e docker
       - run: |
           mkdir -p .llm-models
           kind create cluster --name prawobiorca-e2e --config deploy/kind/cluster.yaml

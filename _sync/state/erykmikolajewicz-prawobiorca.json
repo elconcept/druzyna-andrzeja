@@ -6,7 +6,7 @@
       "sha256": "1981e5a18d78db57904a9b1789f9314ce335e974320520fd58215ceca331c07c"
     }
   },
-  "revision": "41d90c073dfd33e9b2d01724d025a02c94e29cd6",
+  "revision": "69d56c03f0904d8ab2e05140f8473a3341b6f6b7",
   "url": "https://github.com/erykmikolajewicz/prawobiorca.git",
   "version": 1,
   "workbench": {
@@ -38,7 +38,7 @@
     ".github/workflows/audit.yml": {
       "executable": false,
       "kind": "file",
-      "sha256": "b0d81e9f3ee7a1b02aa909d7376a5b01c071f2be9a599ede8bb5539b917a6c12"
+      "sha256": "b088d00dfb8662373aabf391117fda912cc3ac1a233dcd2b1f80a9764ec6948f"
     },
     ".github/workflows/cd.yml": {
       "executable": false,
@@ -63,7 +63,7 @@
     ".github/workflows/e2e.yml": {
       "executable": false,
       "kind": "file",
-      "sha256": "445725e9dac4629f264059328c8844535a6d6241699adeac7e6762b33c755366"
+      "sha256": "2d5d78b2c3d13ade87c871a1fafcdb894d28602f7a562f8f66697f024276f991"
     },
     ".github/workflows/mirror.yml": {
       "executable": false,
@@ -1793,7 +1793,7 @@
     "apps/web/Containerfile": {
       "executable": false,
       "kind": "file",
-      "sha256": "699f81f8442120ccdbf6609e59ef87881705c9010f5caacf4b5ab74f7bd750d5"
+      "sha256": "9c259644881d73694278a64e89b1f51a4c538ebc51ada91348e3282ce5c0d034"
     },
     "apps/web/README.md": {
       "executable": false,
@@ -3278,7 +3278,7 @@
     "docs/architecture/frontend.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "7c0481f19abc3346c778053a35dc4e8c4ffefae9a0406558fee56fa6553e7b13"
+      "sha256": "43c44538cf36737c65ee3de06939a0c53bc183fa5110d61c7ce4cd61d6b0bf1d"
     },
     "docs/architecture/legal_documents_parsing.md": {
       "executable": false,
@@ -3293,7 +3293,7 @@
     "docs/ci_cd.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "818088668ad5cde3f2e78565f67039445953f9f9feecf96f7cda84398731b891"
+      "sha256": "5de1f1db5655b0d2faa633b5610dc52522b78a5611584c99a74bf56f47f8346a"
     },
     "docs/index.md": {
       "executable": false,
@@ -3343,7 +3343,7 @@
     "justfile": {
       "executable": false,
       "kind": "file",
-      "sha256": "a95a71c25de4e434ed039958917c7ae3793f409bbd680da80186dcbffca99615"
+      "sha256": "3c2ff071c89dadd9b5e597e813955f9898fc3526536df72bd7511729518cfc15"
     },
     "pyproject.toml": {
       "executable": false,

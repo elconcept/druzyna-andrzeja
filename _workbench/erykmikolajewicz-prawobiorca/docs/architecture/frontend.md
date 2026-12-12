@@ -70,7 +70,7 @@ In development, the app rewrites presigned URLs at `VITE_DEV_STORAGE_ORIGIN` (in
 
 ## 6. Build and Deployment
 
-`apps/web/Containerfile` installs dependencies with pnpm and runs `pnpm run build`. Its second stage copies `dist/` into **nginx/nginx-unprivileged:1.31.9-alpine**, pinned by digest, on port `8000`. For history-mode routes, `nginx.conf` serves `index.html` on unknown paths.
+`apps/web/Containerfile` installs dependencies with pnpm and runs `pnpm run build`. Its second stage copies `dist/` into **nginx/nginx-unprivileged:1.31.11-alpine**, pinned by digest and upgraded with `apk upgrade`, on port `8000`. For history-mode routes, `nginx.conf` serves `index.html` on unknown paths.
 
 `just build-web` and `just build-images` build `prawobiorca/web`. Both environments use `deploy/base/web.yaml` and serve the frontend at the root behind the same entry point as the API.
 

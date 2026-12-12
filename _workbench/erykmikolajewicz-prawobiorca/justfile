@@ -168,10 +168,17 @@ check-frontend:
     pnpm type-check
     pnpm test:unit --run --coverage
 
+uv_audit := "uv audit --frozen --no-cache --preview-features audit-command"
+
 audit-backend:
-    uv audit --frozen --preview-features audit-command --ignore-until-fixed PYSEC-2026-1325
-    uv audit --frozen --preview-features audit-command --directory apps/core
-    uv audit --frozen --preview-features audit-command --directory apps/extraction
+    #!/usr/bin/env bash
+    status=0
+    {{uv_audit}} --ignore-until-fixed PYSEC-2026-1325 \
+        --ignore-until-fixed PYSEC-2026-4403 --ignore-until-fixed PYSEC-2026-4404 \
+        --ignore-until-fixed PYSEC-2026-4405 --ignore-until-fixed PYSEC-2026-4406 || status=1
+    {{uv_audit}} --directory apps/core || status=1
+    {{uv_audit}} --directory apps/extraction || status=1
+    exit $status
 
 [working-directory: 'apps/web']
 audit-frontend:
