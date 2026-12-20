@@ -6,7 +6,7 @@
       "sha256": "1981e5a18d78db57904a9b1789f9314ce335e974320520fd58215ceca331c07c"
     }
   },
-  "revision": "69d56c03f0904d8ab2e05140f8473a3341b6f6b7",
+  "revision": "3390c2f103450a175264ebcdb6ce14f1a6efee2b",
   "url": "https://github.com/erykmikolajewicz/prawobiorca.git",
   "version": 1,
   "workbench": {
@@ -48,12 +48,12 @@
     ".github/workflows/ci.yml": {
       "executable": false,
       "kind": "file",
-      "sha256": "28d2a0ded4406c05f5ff2ee490bb772a7bf83a2872223eaaf534325997c4412f"
+      "sha256": "b7be5a98f4c418a1428c9dc46c26723a7c22597d4271fa90825e2b19ce1ce086"
     },
     ".github/workflows/dast.yml": {
       "executable": false,
       "kind": "file",
-      "sha256": "018a0327e8a9d9a5575d8d2bd3d9873fface17feaa6ad80fd3cadab399ea9ede"
+      "sha256": "748c801cf5eda33bc3729b7fff83f3e60f6aaf31127757255571a65161b08eeb"
     },
     ".github/workflows/docs.yml": {
       "executable": false,
@@ -88,7 +88,7 @@
     ".trivyignore.yaml": {
       "executable": false,
       "kind": "file",
-      "sha256": "a729fda62f43997b85404e22108201bd42daff084ff352b2ff77b6c2166b7578"
+      "sha256": "f827d235881fd96a8829c8635d26cbe66e5c84b1ec25038966f0325ed7d962e4"
     },
     "README.md": {
       "executable": false,

@@ -38,3 +38,15 @@ vulnerabilities:
   - id: CVE-2026-107494
     statement: libssl3t64, openssl and openssl-provider-legacy from the base image, no Debian fix. The service does not use OpenSSL QUIC; Python's ssl module and the HTTP stack use TLS over TCP only.
     expired_at: 2027-02-19
+  - id: CVE-2026-91094
+    statement: dpkg from the base image, no Debian fix. The flaw is in unpacking quilt source packages; dpkg-dev is not installed and the service never handles Debian source packages.
+    expired_at: 2027-02-19
+  - id: CVE-2026-119586
+    statement: libsqlite3-0 from the base image, no Debian fix. The flaw is in the sqlite3 shell .recover command; the sqlite3 shell is not installed and the service does not use SQLite.
+    expired_at: 2027-02-19
+  - id: CVE-2026-154739
+    statement: libsqlite3-0 from the base image, no Debian fix. The service does not process SQLite databases or SQL from requests and does not use FTS5.
+    expired_at: 2027-02-19
+  - id: CVE-2026-154740
+    statement: libsqlite3-0 from the base image, no Debian fix. The service does not process SQLite databases or SQL from requests and does not use FTS5.
+    expired_at: 2027-02-19
