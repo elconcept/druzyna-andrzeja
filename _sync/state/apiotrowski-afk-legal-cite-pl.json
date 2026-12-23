@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "b6113a56d0cf8ea97f1a490bdd5494bd65fd1cba",
+  "revision": "bd6ecaf0f7db30a8972a40424a084b1a9d991a45",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -18,7 +18,7 @@
     "README.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "cdf4e5c15e20055360bcdb84851cee4e7db6c5b183f185283678ce2ba908289e"
+      "sha256": "16a70cf88861dbc6fa83fc6767d25518595df504b2ee798972fa955290fe2512"
     },
     "legal_cite/__init__.py": {
       "executable": false,

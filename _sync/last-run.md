@@ -4,7 +4,7 @@
 
 | Repo | Upstream SHA | Zmiany lokalne | Lokalne usunięcia | Dodatki / pozostałości |
 |---|---|---:|---:|---:|
-| `apiotrowski-afk-legal-cite-pl` | `b6113a56d0cf` | 0 | 0 | 0 |
+| `apiotrowski-afk-legal-cite-pl` | `bd6ecaf0f7db` | 0 | 0 | 0 |
 | `erykmikolajewicz-prawobiorca` | `3390c2f10345` | 0 | 0 | 0 |
 
 ## Pliki chronione przed nadpisaniem
