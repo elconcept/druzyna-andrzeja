@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "bd6ecaf0f7db30a8972a40424a084b1a9d991a45",
+  "revision": "9650e7d90b3aeb4373ea89509c7bd7eaada2bc88",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -28,7 +28,7 @@
     "legal_cite/core.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "6a5308ad9d9c34cf8ece7e5ca26d994f96177f4cf1e3b6fc9d37cbf80fa87fb7"
+      "sha256": "97f7f5995ac2b671127929b48c3228503b732d5fb6dce63e61bb46b1e6cee822"
     },
     "legal_cite/na_dzien.py": {
       "executable": false,
@@ -38,7 +38,7 @@
     "legal_cite/pdf_tj.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "5520bbe881c7e04f7aa47ee84fb3cc112365edb40b548913d42321eaab8d1aae"
+      "sha256": "7ec5fd89c12204ee9219a19f9c4ecf8b2e826683eabb03e3baa06933d1c5be80"
     },
     "legal_cite/rozgrzewka.py": {
       "executable": false,
@@ -48,7 +48,7 @@
     "legal_cite/server.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "5d6ba61429b5ca38a97168daaec023ffa67bb86d6df00d3fdc73ef24b117f969"
+      "sha256": "6ce7c4919ab98b563452d7429013a014f6ebf36dc40ead32b5ca0a2281ddaf4b"
     },
     "pyproject.toml": {
       "executable": false,
@@ -105,6 +105,11 @@
       "kind": "file",
       "sha256": "5418775a003ca2acd182a787bbeedbe82ae90b41319802d9caf0a2d3cc3a8783"
     },
+    "testy/issue_15.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "16fd1ba7f6c2e1b0f64a8a5831020e16e282e016334e4a843a3863fdd9d0df6e"
+    },
     "testy/konstytucja.py": {
       "executable": false,
       "kind": "file",
@@ -144,6 +149,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "2e80ca00cebdf053d735fd3c1ed399c6d187f6e3fe1084beed1a92ad4ad131c0"
+    },
+    "testy/opis_narzedzi.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "f12277694acfa25b097d050446ca96096da86fa3d076f08f978b9e661ba51eb7"
     },
     "testy/pdf_wiernosc.py": {
       "executable": false,
@@ -204,6 +214,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "28b1cebff9863a0a09fe12c18c1ec13eed2e2e71274cea7f5cccb6dbf2f53838"
+    },
+    "testy/ue_uchylenie.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "c64725934d3628725f7e6798a35fdfa77285b70c40e489cf955b948145f7683c"
     },
     "testy/unnc.py": {
       "executable": false,

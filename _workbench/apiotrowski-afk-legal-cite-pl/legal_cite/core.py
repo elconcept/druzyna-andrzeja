@@ -11,6 +11,7 @@ import bisect
 import contextvars
 import datetime as _dt
 import html as _html
+from html.parser import HTMLParser as _HTMLParser
 import re
 import time
 from urllib.parse import quote as _quote
@@ -127,6 +128,16 @@ _jedn_cache: dict[str, list] = {}
 _odn_cache: dict[str, dict] = {}
 # (klucz aktu, numer po naprawie) → numer, jaki wydrukowało źródło
 _zlepki: dict[tuple[str, str], str] = {}
+
+
+def _wskazowka_indeksu(art: str) -> str:
+    """Numer z samych cyfr, którego nie ma w akcie, bywa artykułem z indeksem
+    górnym po utracie formatowania (385¹ → „3851”, także po normalizacji NFKC
+    opisu narzędzia). Nie zgadujemy, który to przepis — tylko podpowiedź zapisu."""
+    if re.fullmatch(r"\d{2,}", art):
+        return (" Jeśli to artykuł z indeksem górnym, zapisz indeks w nawiasie "
+                "(np. art. 385[1], nie 3851).")
+    return ""
 
 
 def _klucz_pl(info: dict) -> str:
@@ -472,6 +483,179 @@ def _legenda_zmian(tekst: str) -> dict[str, str]:
     return legenda
 
 
+# Spis treści aktu w Dz.U. UE (np. rozporządzenie 2021/1060): w XHTML akapity
+# klas „title-toc” i „toc-item”, poza częściami aktu („eli-subdivision”
+# id="art_N"). W tekście każdy nagłówek stał dwa razy — najpierw „Artykuł 65
+# Trwałość operacji” w spisie, potem w treści — i pierwsze trafienie dawało sam
+# tytuł ze spisu, a ustęp „nie znaleziony” (#15). Usuwamy spis po znacznikach
+# źródła, przed zamianą na tekst; wybór artykułu się nie zmienia.
+_KLASY_SPISU_EU = frozenset({"title-toc", "toc-item"})
+# tekst pierwotny z Dz.U. UE (format „oj-”): spis to akapit „oj-ti-tbl” z napisem
+# „SPIS TREŚCI” i tabele tuż po nim; część normatywna (enc_1) obejmuje też artykuły
+_NAGLOWEK_SPISU_OJ = "oj-ti-tbl"
+
+
+# elementy, przed którymi HTML domyślnie zamyka otwarty akapit
+_ZAMYKA_P = frozenset({"address", "article", "aside", "blockquote", "details", "div", "dl",
+                       "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3",
+                       "h4", "h5", "h6", "header", "hgroup", "hr", "main", "menu", "nav", "ol",
+                       "p", "pre", "section", "table", "ul",
+                       # domyślne zamknięcie przodka: nowa komórka, wiersz, punkt listy
+                       "caption", "dd", "dt", "li", "tbody", "td", "tfoot", "th", "thead", "tr"})
+
+
+# elementy bez zamknięcia (<br>, <img>…) — nie zwiększają zagnieżdżenia
+_PUSTE = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+                    "source", "track", "wbr"})
+
+
+class _SpisEU(_HTMLParser):
+    """Zakresy akapitów <p> z pełną nazwą klasy spisu w atrybucie class.
+    Parser HTML, nie wyrażenie regularne: wartości w cudzysłowach (także z „>”
+    albo napisem „class=” w innym atrybucie) i <p/> samozamykające się. Stos
+    otwartych elementów dokumentu: akapit spisu kończy „</p>”, element blokowy
+    (HTML zamyka wtedy akapit domyślnie) albo zamknięcie jego przodka (</td>);
+    niedomknięte lub zbłąkane znaczniki wewnątrz akapitu granicy nie przesuwają.
+
+    Tekst pierwotny („oj-”): akapit „oj-ti-tbl” o treści „SPIS TREŚCI” i tabele
+    stojące tuż po nim na tym samym poziomie. Spis kończy pierwszy inny element,
+    tekst poza tabelą albo koniec elementu nadrzędnego; tabela niedomknięta
+    zostaje (granica niepewna)."""
+
+    def __init__(self, tekst: str):
+        super().__init__(convert_charrefs=False)
+        self._linie = [0]
+        for m in re.finditer("\n", tekst):
+            self._linie.append(m.end())
+        self._tekst, self._od, self._poziom, self.zakresy = tekst, None, 0, []
+        self._stos: list[str] = []
+        self._oj: dict | None = None       # otwarty akapit „oj-ti-tbl”
+        self._oj_spis: dict | None = None  # spis „oj-”: od, do, poziom, tabel
+
+    def _poz(self) -> int:
+        linia, kolumna = self.getpos()
+        return self._linie[linia - 1] + kolumna
+
+    @staticmethod
+    def _spis(attrs) -> bool:
+        # klasy rozdziela tylko biały znak ASCII (HTML), nie NBSP
+        return any(k == "class" and v and set(re.split(r"[ \t\n\f\r]+", v)) & _KLASY_SPISU_EU
+                   for k, v in attrs)
+
+    def _zamknij(self, do: int) -> None:
+        if self._od is not None:
+            self.zakresy.append((self._od, do))
+            self._od = None
+
+    def _koniec_naglowka_oj(self, do: int) -> None:
+        tekst = re.sub(r"\s+", " ", _html.unescape("".join(self._oj["tekst"]))).strip()
+        if tekst.upper() == "SPIS TREŚCI":
+            self._oj_spis = {"od": self._oj["od"], "do": do, "poziom": self._oj["poziom"], "tabel": 0}
+        self._oj = None
+
+    def _koniec_spisu_oj(self) -> None:
+        s, self._oj_spis = self._oj_spis, None
+        if s["tabel"]:                     # sam nagłówek bez tabel — bez zmian
+            self.zakresy.append((s["od"], s["do"]))
+
+    def _koniec_znacznika(self) -> int:
+        return self._tekst.index(">", self._poz()) + 1
+
+    def handle_starttag(self, tag, attrs):
+        if self._oj is not None and tag in _ZAMYKA_P:
+            self._koniec_naglowka_oj(self._poz())
+        if tag in _ZAMYKA_P:
+            self._zamknij(self._poz())
+            if "p" in self._stos:          # element blokowy domyka otwarty <p>
+                del self._stos[len(self._stos) - 1 - self._stos[::-1].index("p"):]
+        # granica spisu „oj-” dopiero po domknięciu akapitu (stos jak w HTML)
+        if self._oj_spis and len(self._stos) <= self._oj_spis["poziom"] and tag != "table":
+            self._koniec_spisu_oj()
+        if tag == "p" and self._spis(attrs):
+            self._od, self._poziom = self._poz(), len(self._stos)
+        if tag == "p" and self._klasa(attrs, _NAGLOWEK_SPISU_OJ):
+            self._oj = {"od": self._poz(), "tekst": [], "poziom": len(self._stos)}
+        if tag not in _PUSTE:
+            self._stos.append(tag)
+
+    @staticmethod
+    def _klasa(attrs, nazwa: str) -> bool:
+        return any(k == "class" and v and nazwa in re.split(r"[ \t\n\f\r]+", v) for k, v in attrs)
+
+    def handle_data(self, data):
+        if self._oj is not None:
+            self._oj["tekst"].append(data)
+        elif (self._oj_spis and _html.unescape(data).strip()
+              and len(self._stos) <= self._oj_spis["poziom"]):
+            self._koniec_spisu_oj()        # tekst między tabelami — koniec spisu
+
+    def handle_entityref(self, name):
+        self.handle_data(f"&{name};")
+
+    def handle_charref(self, name):
+        self.handle_data(f"&#{name};")
+
+    def handle_startendtag(self, tag, attrs):
+        if self._oj is not None and tag in _ZAMYKA_P:
+            self._koniec_naglowka_oj(self._poz())
+        if tag in _ZAMYKA_P:
+            self._zamknij(self._poz())
+            if "p" in self._stos:
+                del self._stos[len(self._stos) - 1 - self._stos[::-1].index("p"):]
+        if self._oj_spis and len(self._stos) <= self._oj_spis["poziom"]:
+            self._koniec_spisu_oj()
+        if tag == "p" and self._spis(attrs):
+            od = self._poz()
+            self.zakresy.append((od, od + len(self.get_starttag_text())))
+
+    def handle_endtag(self, tag):
+        if tag in _PUSTE:                  # „</br>” z XHTML nie zamyka niczego
+            return
+        if tag == "p" and self._od is not None:   # </p> kończy akapit ze znacznikiem
+            self._zamknij(self._koniec_znacznika())
+        if tag == "p" and self._oj is not None:
+            self._koniec_naglowka_oj(self._koniec_znacznika())
+        if tag not in self._stos:          # zbłąkany znacznik zamykający: pomiń
+            return
+        i = len(self._stos) - 1 - self._stos[::-1].index(tag)
+        del self._stos[i:]                 # zdejmij element wraz z niedomkniętymi
+        if self._od is not None and i < self._poziom:
+            self._zamknij(self._poz())     # koniec przodka (</td>, </div>) zamyka
+                                           # akapit domyślnie, przed swoim znacznikiem
+        s = self._oj_spis
+        if s and i == s["poziom"] and tag == "table":
+            s["do"], s["tabel"] = self._koniec_znacznika(), s["tabel"] + 1
+        elif s and i < s["poziom"]:
+            self._koniec_spisu_oj()        # koniec elementu nadrzędnego
+
+    def close(self):
+        super().close()
+        self._zamknij(len(self._tekst))
+        if self._oj_spis:
+            self._koniec_spisu_oj()        # do ostatniej domkniętej tabeli
+
+
+def _bez_spisu_eu(raw_html: str) -> str:
+    """Usuwa spis treści: akapity „title-toc”/„toc-item” (wersje skonsolidowane)
+    i nagłówek „SPIS TREŚCI” z tabelami (tekst pierwotny, „oj-”). Gdy parser
+    nie poradzi sobie z dokumentem — tekst bez zmian, wybór jak dotąd."""
+    try:
+        p = _SpisEU(raw_html)
+        p.feed(raw_html)
+        p.close()
+    except Exception as e:
+        logger.warning("spis UE: parser HTML blad=%s — bez usuwania spisu", type(e).__name__)
+        return raw_html
+    out, poz = [], 0
+    for od, do in sorted(p.zakresy):
+        if od < poz:                       # zakres wewnątrz już usuniętego
+            poz = max(poz, do)
+            continue
+        out += [raw_html[poz:od], " "]
+        poz = do
+    return "".join(out) + raw_html[poz:]
+
+
 async def _fetch_eu(info: dict) -> str | None:
     """Pobiera polski tekst aktu UE — najpierw z CELLAR, potem z EUR-Lex.
 
@@ -515,7 +699,7 @@ async def _fetch_eu(info: dict) -> str | None:
             logger.info("zrodlo=%s celex=%s http=%s dlugosc=%s — probuje dalej",
                         nazwa, info["celex"], resp.status_code, len(resp.text))
             continue
-        _cache[key] = _strip_html(resp.text)
+        _cache[key] = _strip_html(_bez_spisu_eu(resp.text))
         _zrodlo[key] = (nazwa,)
         return _cache[key]
     return None
@@ -1345,7 +1529,7 @@ async def _odpowiedz_tekst_u(info: dict, art: str, ustep: str | None, ref: str) 
     klucz = _kanon_art(art)
     trafienia = od.znajdz(klucz) if klucz else []
     if not trafienia:
-        return f"❌ {ref} nie znaleziony w {info['name']}. Sprawdź numer artykułu."
+        return f"❌ {ref} nie znaleziony w {info['name']}. Sprawdź numer artykułu.{_wskazowka_indeksu(art)}"
     jedn = trafienia[0]
     w = pdf_tj.wiernosc_pdftotext(jedn, od.raw_tok, od.wyjasnienia) if od.raw_tok else None
     if w is None or not w.ok:
@@ -1427,7 +1611,9 @@ async def _odpowiedz_pl(info: dict, art: str, ustep: str | None, ref: str) -> st
             # artykułu; inaczej oddałaby wszystkie wydrukowane brzmienia naraz
             result = extract_pl_article(text, art, ustep)
         if not result:
-            return f"❌ {ref} nie znaleziony w {info['name']}. Sprawdź numer artykułu."
+            # pusty wynik bywa też brakiem ustępu w istniejącym artykule — wtedy bez podpowiedzi indeksu
+            return (f"❌ {ref} nie znaleziony w {info['name']}. Sprawdź numer artykułu."
+                    f"{'' if ustep else _wskazowka_indeksu(art)}")
         podstawa = _podstawa_tekstu(info)
         return (f"📜 **{info['name']}**, {ref}\n(źródło: api.sejm.gov.pl, tekst urzędowy HTML)"
                 f"{podstawa}\n\n{result}{_dla_modelu_html(info)}")
@@ -1492,7 +1678,7 @@ async def _odpowiedz_pdf(info: dict, tj: list[dict], art: str, ustep: str | None
             return _odmowa_pdf(info, ref, ident, adres, url_pdf,
                                "artykuł jest w starszym tekście jednolitym, a w odczycie "
                                "najnowszego go nie ma", starszy_id)
-        return f"❌ {ref} nie znaleziony w {info['name']} ({adres}). Sprawdź numer artykułu."
+        return f"❌ {ref} nie znaleziony w {info['name']} ({adres}). Sprawdź numer artykułu.{_wskazowka_indeksu(art)}"
     if not od.monotoniczne:
         return _odmowa_pdf(info, ref, ident, adres, url_pdf,
                            "numery artykułów w odczycie nie rosną w kolejności dokumentu, "
@@ -1941,11 +2127,10 @@ def _nazwa_ue(tytul: str) -> str:
 async def _metadane_ue(celexy: list[str]) -> dict[str, dict]:
     if not celexy:
         return {}
-    lista = ",".join(f'"{c}"' for c in celexy)
     wiersze = await _sparql(
         "PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>\n"
-        "SELECT ?celex ?title ?inforce ?type ?eif ?eov WHERE { ?w cdm:resource_legal_id_celex ?celex . "
-        f"FILTER(STR(?celex) IN ({lista})) "
+        "SELECT ?celex ?title ?inforce ?type ?eif ?eov WHERE { "
+        f"VALUES ?celex {{ {_wartosci_celex(celexy)} }} ?w cdm:resource_legal_id_celex ?celex . "
         "OPTIONAL { ?w cdm:resource_legal_in-force ?inforce } "
         "OPTIONAL { ?w cdm:resource_legal_date_entry-into-force ?eif } "
         "OPTIONAL { ?w cdm:resource_legal_date_end-of-validity ?eov } "
@@ -1973,7 +2158,84 @@ async def _metadane_ue(celexy: list[str]) -> dict[str, dict]:
             d["obowiazuje"] = False
         if w.get("type"):
             d["typy"].add(w["type"].rsplit("/", 1)[-1])
+    if out:
+        await _uchylenia_ue(out)
     return out
+
+
+_ROLA_UE_RE = re.compile(r'\{([A-Z]+)\|')
+
+
+def _wartosci_celex(celexy) -> str:
+    # VALUES z literałem xsd:string zamiast FILTER(STR(?celex) IN …): CELLAR
+    # odpowiada w ułamku sekundy, a nie po kilkunastu (pomiar 23.12.2026)
+    return " ".join(f'"{c}"^^<http://www.w3.org/2001/XMLSchema#string>'
+                    for c in celexy if re.fullmatch(r'[0-9A-Z()/_.-]+', c))
+
+
+async def _uchylenia_ue(meta: dict[str, dict]) -> None:
+    """Dopisuje do metadanych akty uchylające: (CELEX, data skutku, pełne).
+
+    CELLAR długo po uchyleniu zostawia flagę „obowiązuje” i datę utraty mocy
+    9999-12-31 (dyrektywa 2008/48/WE, uchylona od 20.11.2026 przez 2023/2225).
+    Uchylenie z datą skutku ma relacja resource_legal_repeals_resource_legal
+    i jej adnotacja (start_of_validity; rola A = uchylenie, AP = częściowe).
+    Data i rola pochodzą zawsze z tej samej adnotacji — nie łączymy ich między
+    adnotacjami. Gdy CELLAR nie odpowie albo odpowie niepoprawnie —
+    uchylenia = None (status nieustalony)."""
+    try:
+        wiersze = await _sparql(
+            "PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>\n"
+            "PREFIX owl: <http://www.w3.org/2002/07/owl#>\n"
+            "PREFIX ann: <http://publications.europa.eu/ontology/annotation#>\n"
+            "SELECT ?celex ?uchyla ?x ?od ?rola WHERE { "
+            f"VALUES ?celex {{ {_wartosci_celex(meta)} }} ?b cdm:resource_legal_id_celex ?celex . "
+            "?a cdm:resource_legal_repeals_resource_legal ?b ; cdm:resource_legal_id_celex ?uchyla . "
+            "OPTIONAL { ?x owl:annotatedSource ?a ; owl:annotatedTarget ?b ; "
+            "owl:annotatedProperty cdm:resource_legal_repeals_resource_legal . "
+            "OPTIONAL { ?x ann:start_of_validity ?od } OPTIONAL { ?x ann:role2 ?rola } } }")
+        # adnotacja → data skutku i role; para aktów bez adnotacji = zdarzenie bez daty i roli
+        adnotacje: dict[tuple[str, str, str], dict] = {}
+        for w in wiersze:
+            a = adnotacje.setdefault((w["celex"], w["uchyla"], w.get("x") or ""),
+                                     {"od": set(), "role": set()})
+            if w.get("od"):
+                a["od"].add(_dt.date.fromisoformat(w["od"][:10]))
+            if m := _ROLA_UE_RE.match(w.get("rola") or ""):
+                a["role"].add(m.group(1))
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        for d in meta.values():
+            d["uchylenia"] = None
+        return
+    zdarzenia: dict[str, set] = {c: set() for c in meta}
+    pary = {(c, u) for c, u, _ in adnotacje}
+    for (celex, uchyla, _), a in adnotacje.items():
+        if not a["od"] and not a["role"]:
+            continue                       # adnotacja bez treści (CELLAR ma duplikaty)
+        # kilka dat w jednej adnotacji — każda osobno; pełne tylko przy samej roli A
+        for od in a["od"] or {None}:
+            zdarzenia.setdefault(celex, set()).add((uchyla, od, a["role"] == {"A"}))
+    for celex, uchyla in pary:
+        if not any(z[0] == uchyla for z in zdarzenia.get(celex, ())):
+            zdarzenia.setdefault(celex, set()).add((uchyla, None, False))
+    for celex, d in meta.items():
+        d["uchylenia"] = sorted(zdarzenia.get(celex, ()),
+                                key=lambda z: (z[1] or _dt.date.max, z[0], z[2]))
+
+
+def _odmowa_uchylenia(n: str, celex: str, uchylenia, dzien: _dt.date | None) -> str | None:
+    """Odmowa, gdy wg CELLAR akt jest uchylony w całości (rola A) z dniem skutku
+    nie późniejszym niż dzień zapytania; None w pozostałych przypadkach."""
+    dzis = dzien or _dt.date.today()
+    pelne = [(c, od) for c, od, pelne in uchylenia or [] if pelne and od and od <= dzis]
+    if not pelne:
+        return None
+    c, od = pelne[0]
+    kiedy = (f"{dzien:%d.%m.%Y} już nie obowiązywał" if dzien
+             else "narzędzie podaje brzmienie obowiązujących aktów")
+    return (f"❌ {n} (CELEX {celex}) wg CELLAR uchylony od {od:%d.%m.%Y} przez {c} — {kiedy}. "
+            f"Akt uchylający może przewidywać dalsze stosowanie (przepisy przejściowe); "
+            f"brzmienie sprzed uchylenia poda verify_article z na_dzien.")
 
 
 def _wynik_ue(celex: str, meta: dict, nazwa: str | None = None,
@@ -1990,12 +2252,15 @@ def _wynik_ue(celex: str, meta: dict, nazwa: str | None = None,
         return (f"❌ Akt CELEX {celex} nie ma w CELLAR polskiej wersji językowej (akty sprzed "
                 f"1.05.2004 r. spoza polskiego wydania specjalnego Dz.U. UE) — narzędzie podaje "
                 f"tylko tekst polski.")
+    n = nazwa or _nazwa_ue(meta["tytul"])
+    if odmowa := _odmowa_uchylenia(n, celex, meta.get("uchylenia"), dzien):
+        return odmowa
     if meta.get("obowiazuje") is False and not dzien:
         do = f" (obowiązywał do {meta['do']:%d.%m.%Y})" if meta.get("do") else ""
-        return (f"❌ {nazwa or _nazwa_ue(meta['tytul'])} (CELEX {celex}) wg CELLAR nie obowiązuje{do} "
+        return (f"❌ {n} (CELEX {celex}) wg CELLAR nie obowiązuje{do} "
                 f"— narzędzie podaje brzmienie obowiązujących aktów; brzmienie z dnia, w którym "
                 f"obowiązywał, poda verify_article z na_dzien.")
-    return dict(celex=celex, name=nazwa or _nazwa_ue(meta["tytul"]) or f"CELEX {celex}")
+    return dict(celex=celex, name=n or f"CELEX {celex}", uchylenia=meta.get("uchylenia"))
 
 
 async def _akt_ue_z_cytatu(tekst: str, dzien: _dt.date | None = None) -> dict | str | None:
@@ -2060,6 +2325,9 @@ async def _odpowiedz_eu(info: dict, art: str, ustep: str | None, ref: str,
     (albo we wskazanym dniu), a gdy jej nie ma — z tekstu pierwotnego, z jawną
     informacją o zmianach."""
     dzis = dzien or _dt.date.today()
+    # wynik z pamięci aktów (do doby) mógł powstać przed dniem skutku pełnego uchylenia
+    if odmowa := _odmowa_uchylenia(info["name"], info["celex"], info.get("uchylenia"), dzien):
+        return odmowa
     wersja = await _wersja_eu(info["celex"], dzien)
     skons = wersja["celex"] != info["celex"]
     uwaga_pobrania = ""
@@ -2108,6 +2376,39 @@ async def _odpowiedz_eu(info: dict, art: str, ustep: str | None, ref: str,
     if przyszle:
         aktualnosc += (f". Zmiany wchodzące w życie po {dzis:%d.%m.%Y}: " if dzien
                        else ". Zmiany jeszcze nieobowiązujące: ") + ", ".join(przyszle)
+    # uchylenie częściowe (albo bez roli w CELLAR): tekst z ostrzeżeniem, nie odmowa —
+    # dalsze stosowanie 2008/48/WE zależy od przepisów przejściowych art. 47
+    # dyrektywy (UE) 2023/2225
+    uchylenia = info.get("uchylenia", [])
+    uwaga_uchylenia = ""
+    if uchylenia is None:
+        aktualnosc = ("nieustalona — nie udało się ustalić w CELLAR informacji o uchyleniach; "
+                      + aktualnosc)
+        akt_kod = "nieustalona_blad_cellar"
+    else:
+        minione = [f"{c} (od {od:%d.%m.%Y})" for c, od, _ in uchylenia if od and od <= dzis]
+        bez_daty = [c for c, od, _ in uchylenia if not od]
+        nadchodzace = [f"{c} (od {od:%d.%m.%Y})" for c, od, _ in uchylenia if od and od > dzis]
+        if minione:
+            uwaga_uchylenia = (f"\n⚠ UCHYLENIE: wg CELLAR akt uchylony przez {', '.join(minione)}, "
+                               f"z zastrzeżeniem zakresu albo przepisów przejściowych. Sprawdź je w "
+                               f"akcie uchylającym: przepis może już nie obowiązywać albo stosować "
+                               f"się tylko do stosunków sprzed uchylenia.")
+            aktualnosc = (f"nieustalona — uchylenie przez {', '.join(minione)} z zastrzeżeniem "
+                          f"zakresu albo przepisów przejściowych; " + aktualnosc)
+            akt_kod = "nieustalona_uchylenie"
+        if bez_daty:
+            uwaga_uchylenia += (f"\n⚠ UCHYLENIE: CELLAR wskazuje relację uchylającą z aktem "
+                                f"{', '.join(bez_daty)}, ale nie udało się ustalić daty jej skutku. "
+                                f"Nie można potwierdzić statusu "
+                                + (f"na {dzien:%d.%m.%Y}." if dzien else "na dziś."))
+            if not minione:
+                aktualnosc = (f"nieustalona — relacja uchylająca z {', '.join(bez_daty)} "
+                              f"bez daty skutku; " + aktualnosc)
+                akt_kod = "nieustalona_uchylenie_bez_daty"
+        if nadchodzace:
+            aktualnosc += (f". Uchylenie po {dzis:%d.%m.%Y}: " if dzien
+                           else ". Uchylenie jeszcze nieobowiązujące: ") + ", ".join(nadchodzace)
     if dzien:
         aktualnosc = f"brzmienie na dzień {dzien:%d.%m.%Y} — " + aktualnosc
 
@@ -2125,7 +2426,7 @@ async def _odpowiedz_eu(info: dict, art: str, ustep: str | None, ref: str,
     else:
         naglowek = f"(źródło: {skad}, CELEX {celex} — tekst pierwotny z Dz.U. UE, wersja polska)"
         cytuj = f"{info['name']}, tekst pierwotny {celex}"
-    return (f"{'📄' if skons else '📜'} **{info['name']}**, {ref}\n{uwaga_pobrania}{naglowek}\n"
+    return (f"{'📄' if skons else '📜'} **{info['name']}**, {ref}\n{uwaga_pobrania}{naglowek}{uwaga_uchylenia}\n"
             f"Aktualność: {aktualnosc}\n\n{result}\n\n"
             f"[dla modelu] zrodlo={'tekst_skonsolidowany' if skons else 'tekst_pierwotny_dz_u_ue'}; "
             f"wersja={celex}; aktualnosc={akt_kod}; cytuj_jako=„{cytuj}”; "
@@ -2161,6 +2462,19 @@ async def verify_article(citation: str) -> str:
 
     if eu_key:
         info = EU_ACTS[eu_key]
+        # kod ze słownika przechodzi tę samą kontrolę statusu co numer i CELEX
+        # (wcześniej omijał ją: „CCD” podawał uchyloną 2008/48/WE bez ostrzeżenia)
+        try:
+            meta = (await _metadane_ue([info["celex"]])).get(info["celex"])
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            meta = None
+        if meta:
+            wynik_ue = _wynik_ue(info["celex"], meta, nazwa=info["name"])
+            if isinstance(wynik_ue, str):
+                return wynik_ue
+            info = wynik_ue
+        else:
+            info = {**info, "uchylenia": None}
         try:
             return await _odpowiedz_eu(info, art, ustep, ref)
         except httpx.TimeoutException:
