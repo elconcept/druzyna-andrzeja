@@ -656,6 +656,28 @@ def _bez_spisu_eu(raw_html: str) -> str:
     return "".join(out) + raw_html[poz:]
 
 
+async def _get_https(c: httpx.AsyncClient, url: str, max_przekierowan: int = 5) -> httpx.Response:
+    """GET wyłącznie po HTTPS, z ręcznym śledzeniem przekierowań.
+
+    CELLAR odpowiada na zapytanie HTTPS przekierowaniem 303 na adres `http://…/cellar/…`;
+    ten sam adres działa po HTTPS, więc każde przekierowanie na HTTP podnosimy do HTTPS.
+    Bez tego tekst aktu UE szedłby siecią bez szyfrowania i mógłby zostać podmieniony.
+    """
+    for _ in range(max_przekierowan + 1):
+        adres = httpx.URL(url)
+        if adres.scheme == "http":
+            adres = adres.copy_with(scheme="https")
+        if adres.scheme != "https":
+            raise httpx.UnsupportedProtocol(f"niedozwolony protokół: {adres.scheme}")
+        resp = await c.get(adres, follow_redirects=False)
+        # 3xx bez nagłówka Location (np. 304) to zwykła odpowiedź: _fetch_eu przejdzie
+        # wtedy do kolejnego źródła, tak jak przy automatycznym śledzeniu przekierowań
+        if not resp.has_redirect_location:
+            return resp
+        url = str(adres.join(resp.headers["location"]))
+    raise httpx.TooManyRedirects("za dużo przekierowań", request=resp.request)
+
+
 async def _fetch_eu(info: dict) -> str | None:
     """Pobiera polski tekst aktu UE — najpierw z CELLAR, potem z EUR-Lex.
 
@@ -673,12 +695,12 @@ async def _fetch_eu(info: dict) -> str | None:
 
     zrodla = (
         ("CELLAR",
-         f"http://publications.europa.eu/resource/celex/{_quote(info['celex'], safe='')}",
+         f"https://publications.europa.eu/resource/celex/{_quote(info['celex'], safe='')}",
          {**_HEADERS, "Accept": "application/xhtml+xml", "Accept-Language": "pl"}),
         # akty sprzed 1.05.2004 r. z polskiego wydania specjalnego nie mają XHTML,
         # tylko HTML w starym formacie EUR-Lexu (pełny tekst polski) i PDF
         ("CELLAR",
-         f"http://publications.europa.eu/resource/celex/{_quote(info['celex'], safe='')}",
+         f"https://publications.europa.eu/resource/celex/{_quote(info['celex'], safe='')}",
          {**_HEADERS, "Accept": "text/html", "Accept-Language": "pl"}),
         ("EUR-Lex",
          f"https://eur-lex.europa.eu/legal-content/PL/TXT/HTML/?uri=CELEX:{info['celex']}",
@@ -686,9 +708,9 @@ async def _fetch_eu(info: dict) -> str | None:
     )
     for nazwa, url, headers in zrodla:
         try:
-            async with httpx.AsyncClient(follow_redirects=True, timeout=30,
+            async with httpx.AsyncClient(follow_redirects=False, timeout=30,
                                          headers=headers) as c:
-                resp = await c.get(url)
+                resp = await _get_https(c, url)
         except httpx.HTTPError:
             continue
         # 202 = bramka WAF EUR-Lexu zwracająca stronę-wyzwanie zamiast aktu; próg długości
@@ -1350,6 +1372,11 @@ def extract_pl_article_html(key: str, raw_html: str, art: str,
                 nieznane = True
             elif data <= dzis:
                 wybor = i
+    # kilka całych brzmień, a przy którymś nieczytelna data: nie wiadomo, które obowiązuje —
+    # odmowa zamiast pierwszego brzmienia z ostrzeżeniem (przegląd Astry 15.12)
+    if nieznane:
+        raise Niejednoznaczne(f"art. {klucz}: liczba wydrukowanych brzmień {len(trafienia)}, przy co "
+                              "najmniej jednym nieczytelna data wejścia w życie")
     tekst, data_wyboru = trafienia[wybor]
     przyszle = _przyszle_jedn.get((key, klucz, wybor))
     if przyszle:
@@ -1380,9 +1407,6 @@ def extract_pl_article_html(key: str, raw_html: str, art: str,
         if przyszle:
             tekst += (" Kolejne wchodzi w życie "
                       + ", ".join(f"{d:%d.%m.%Y}" for d in sorted(przyszle)) + ".")
-        if nieznane:
-            tekst += (" Przy co najmniej jednym brzmieniu nie udało się odczytać daty "
-                      "wejścia w życie z odnośnika — sprawdź odnośniki w Dz.U.")
     return tekst
 
 
@@ -1531,7 +1555,7 @@ async def _odpowiedz_tekst_u(info: dict, art: str, ustep: str | None, ref: str) 
     if not trafienia:
         return f"❌ {ref} nie znaleziony w {info['name']}. Sprawdź numer artykułu.{_wskazowka_indeksu(art)}"
     jedn = trafienia[0]
-    w = pdf_tj.wiernosc_pdftotext(jedn, od.raw_tok, od.wyjasnienia) if od.raw_tok else None
+    w = od.wiernosc(jedn) if od.raw_tok else None
     if w is None or not w.ok:
         return (f"❌ {ref} {info['name']}: odczyt tekstu ujednoliconego nie przeszedł kontroli "
                 f"warstwy tekstowej PDF ({w.powod if w else 'brak pdftotext'}). Sprawdź: {url_pdf}")
@@ -1697,6 +1721,13 @@ async def _odpowiedz_pdf(info: dict, tj: list[dict], art: str, ustep: str | None
                            "tekst jednolity drukuje kilka brzmień jednostki i z odnośników nie da "
                            "się ustalić, które obowiązuje (" + "; ".join(jedn.uwagi) + ")",
                            starszy_id)
+    # kilka całych brzmień artykułu, a przy którymś nie da się odczytać daty: wierność odczytu
+    # nie rozstrzyga, które obowiązuje — odmowa (przegląd Astry, 6.12.2026)
+    if nieznane:
+        return _odmowa_pdf(info, ref, ident, adres, url_pdf,
+                           f"tekst jednolity drukuje kilka brzmień artykułu ({len(trafienia)}), a przy "
+                           "co najmniej jednym nie da się odczytać daty wejścia w życie z odnośnika, "
+                           "więc nie wiadomo, które obowiązuje", starszy_id)
 
     # kontrola 1: starszy urzędowy HTML
     rel = pdf_tj.porownaj_z_html(jedn, html_teksty)
@@ -1704,17 +1735,24 @@ async def _odpowiedz_pdf(info: dict, tj: list[dict], art: str, ustep: str | None
     zmieniajace = najnowszy.get("zmieniajace") or []
     # kontrola 2: warstwa tekstowa PDF drugim czytnikiem
     if od.raw_tok:
-        w = pdf_tj.wiernosc_pdftotext(jedn, od.raw_tok, od.wyjasnienia)
+        w = od.wiernosc(jedn)
         kontrola_pdf = "zaliczona" if w.ok else f"niezaliczona ({w.powod})"
     else:
         w = None
         kontrola_pdf = "niewykonana (brak pdftotext na serwerze)"
 
+    # Kontrola warstwy PDF obowiązuje także przy brzmieniu identycznym ze starszym HTML:
+    # starszy tekst nie dowodzi kompletności nowszego — odczyt, który zgubił końcówkę
+    # dopisaną nowelizacją, zgadza się ze starszym HTML i wyglądał jak „bez zmian” (Astra).
+    if w is None or not w.ok:
+        return _odmowa_pdf(info, ref, ident, adres, url_pdf,
+                           f"kontrola warstwy tekstowej PDF {kontrola_pdf}", starszy_id)
+
     if rel == "identyczny":
         # Dwa niezależne źródła dają te same słowa: podajemy tekst urzędowy
         # (HTML), a najnowszy t.j. potwierdza, że artykuł się nie zmienił.
         tekst = next(h for h in html_teksty
-                     if "".join(pdf_tj.tokeny(h)) == "".join(pdf_tj.tokeny(jedn.tekst)))
+                     if pdf_tj.klucz_porownania(h) == pdf_tj.klucz_porownania(jedn.tekst))
         zrodlo = "urzedowy_html"
         wiernosc = "potwierdzona_identycznym_brzmieniem_w_najnowszym_tj"
         naglowek = (f"(źródło: api.sejm.gov.pl, tekst urzędowy HTML t.j. {starszy_id}; "
@@ -1722,9 +1760,6 @@ async def _odpowiedz_pdf(info: dict, tj: list[dict], art: str, ustep: str | None
                     f"dostępnym tylko w PDF — odczyt {od.konwerter}, kontrola pdftotext: "
                     f"{kontrola_pdf})")
     else:
-        if w is None or not w.ok:
-            return _odmowa_pdf(info, ref, ident, adres, url_pdf,
-                               f"kontrola warstwy tekstowej PDF {kontrola_pdf}", starszy_id)
         if rel == "rozny":
             miedzy = _nowelizacje_miedzy(zmieniajace, data_html, od.data_tj)
             if jedn.odnosniki:
@@ -1778,9 +1813,6 @@ async def _odpowiedz_pdf(info: dict, tj: list[dict], art: str, ustep: str | None
         if przyszle:
             uwagi += (" Kolejne wchodzi w życie "
                       + ", ".join(f"{d:%d.%m.%Y}" for d in sorted(przyszle)) + ".")
-        if nieznane:
-            uwagi += (" Przy co najmniej jednym brzmieniu nie udało się odczytać daty "
-                      "wejścia w życie z odnośnika — sprawdź odnośniki w Dz.U.")
 
     znacznik = "📜" if zrodlo == "urzedowy_html" else "📄"
     cytuj = (f"tekst urzędowy, t.j. {starszy_id}, potwierdzony w {adres}"
@@ -1861,7 +1893,7 @@ async def _akt_z_adresu(tekst: str) -> dict | str | None:
         # „akt jednorazowy” w ELI to akt jednego zdarzenia (ratyfikacja, utworzenie uczelni,
         # obszar Natura 2000), a nie akt nieobowiązujący — ELI ma go jako IN_FORCE. Brzmienie
         # podajemy z ostrzeżeniem; odmowa zostaje dla „uchylony” i „wygaśnięcie aktu”
-        # (stres-test 9.11.2026: 53 odmowy, wg Astry zbędne; decyzja Adama 11.11.2026).
+        # (stres-test 9.11.2026: 53 odmowy uznane za zbędne).
         if meta.get("status") == "akt jednorazowy":
             wynik["jednorazowy"] = True
     _akty_z_adresu[klucz] = (time.time(), wynik)

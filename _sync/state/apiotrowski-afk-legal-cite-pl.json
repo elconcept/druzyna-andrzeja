@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "f7f59ff89db54f91ec9c98827ebb4149e029b9b6",
+  "revision": "b2baa2aca23a7cc38d46c3867c446347b45b01be",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -18,7 +18,7 @@
     "README.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "16a70cf88861dbc6fa83fc6767d25518595df504b2ee798972fa955290fe2512"
+      "sha256": "d3add8a8c20f1306e557305bd0150ab084d981d5f079a13a151758822f84657f"
     },
     "legal_cite/__init__.py": {
       "executable": false,
@@ -28,17 +28,17 @@
     "legal_cite/core.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "aae629a563596ecd281a07342ec5e4fdfebc0207cfc25bda4448ee501cc01a14"
+      "sha256": "bff7417488a3dd6aa2c63e12bc25f500426f9eaf74f46b756d15c64d2afdb340"
     },
     "legal_cite/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "cd2cf45d7f6f3a31d6bbc0ee8fc0eac685d9de105c0f702dd80630278702b48b"
+      "sha256": "672f9b819d478dba4d0cdaf85b4b6452618273c0ac341ff418d51917b5fb9cd7"
     },
     "legal_cite/pdf_tj.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "7ec5fd89c12204ee9219a19f9c4ecf8b2e826683eabb03e3baa06933d1c5be80"
+      "sha256": "59239d6743bc98c684b4add4bb53195d881f83a9a8b8cf4456bb9a734b3a397a"
     },
     "legal_cite/rozgrzewka.py": {
       "executable": false,
@@ -48,7 +48,7 @@
     "legal_cite/server.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "6ce7c4919ab98b563452d7429013a014f6ebf36dc40ead32b5ca0a2281ddaf4b"
+      "sha256": "5c032f2678324486f4d1fff1e975a293b158204afe07be69710b421900db2f77"
     },
     "pyproject.toml": {
       "executable": false,
@@ -95,6 +95,11 @@
       "kind": "file",
       "sha256": "560d9e4ee1ba2c1e9446758cceef75219908c2bd4952edb2f2821f7e94148f2a"
     },
+    "testy/https_i_bledy.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "210e228070dacede7b7f376ca1e018398e01b3698036d68ceb3fca8652acee55"
+    },
     "testy/indeks_litera.py": {
       "executable": false,
       "kind": "file",
@@ -115,6 +120,11 @@
       "kind": "file",
       "sha256": "e65da812b8b93e99dc89bf46e3bad2e5a7847b949194bd192e33b38201bf2ba0"
     },
+    "testy/kontrola_kompletnosci.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "e7d4843b2e66fc2c02cfa0c21b032a9a652b09072048ccf8100b27a34df579f6"
+    },
     "testy/krzyzowa.py": {
       "executable": false,
       "kind": "file",
@@ -125,10 +135,20 @@
       "kind": "file",
       "sha256": "f76cdc81f7214edd32e2dc70cd57b6ee62af19a5e88d739ddec04c8fbd5f8ab9"
     },
+    "testy/mutacje_pdf.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "2ea20f5b6b4420e82349dadaefb1f844aae231be034699c57dd20f07fb6d162c"
+    },
     "testy/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "caaf7ac87187f043cb9097c6f272fa439292f229114faaffa87168f86ec6ef11"
+      "sha256": "6c051b4cb085eb765a4fac5b7c20ff8f6434004314e9796b17a75448893bc9fe"
+    },
+    "testy/na_dzien_nowelizacje.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "eff95ab37883f01d26791d60b849244d0356444999d5004407c66ed55801c0cf"
     },
     "testy/naglowek_oddzialu.py": {
       "executable": false,
@@ -158,7 +178,7 @@
     "testy/pdf_wiernosc.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "39237b7e01c61c1d35cf3205ddadd461330cb2de15d8ff326ec1d2be7f2ee3c4"
+      "sha256": "f4c2dc3f59cbf5840220025a6309c37628f7d1f1973c384ec72e06cb54dc6436"
     },
     "testy/podjednostki.py": {
       "executable": false,
@@ -248,7 +268,7 @@
     "testy/wiernosc_warstwy.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "271aaaa5b830f5311f617e64579673278135e2799f3ce038e1cd77ec9f521abf"
+      "sha256": "9ff8ab76f255d0dd85fbcaf2674db019fe5107f81de585c4badbda875434c6c8"
     },
     "testy/zdania_dwa_brzmienia.py": {
       "executable": false,

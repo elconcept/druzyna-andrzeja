@@ -67,8 +67,12 @@ async def verify_article(citation: str, na_dzien: str | None = None) -> str:
             return await nd.verify_article_na_dzien(citation, na_dzien)
         return await core.verify_article(citation)
     except Exception as e:
-        logger.warning("verify_article blad=%s", type(e).__name__)
-        return f"❌ Błąd weryfikacji: {type(e).__name__}: {e}"
+        # Pełny opis wyjątku tylko w logu serwera: jego treść może zawierać ścieżki,
+        # adresy wewnętrzne i szczegóły środowiska, których klient nie potrzebuje.
+        logger.warning("verify_article blad=%s", type(e).__name__, exc_info=True)
+        return (f"❌ Błąd weryfikacji ({type(e).__name__}). Nie podaję brzmienia przepisu. "
+                "Spróbuj ponownie za chwilę. Jeśli błąd się powtarza, w publicznym zgłoszeniu podaj tylko "
+                "oznaczenie przepisu i typ błędu, bez danych osób ani opisu sprawy.")
 
 
 @mcp.tool()
