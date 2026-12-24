@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "9650e7d90b3aeb4373ea89509c7bd7eaada2bc88",
+  "revision": "f7f59ff89db54f91ec9c98827ebb4149e029b9b6",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -28,12 +28,12 @@
     "legal_cite/core.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "97f7f5995ac2b671127929b48c3228503b732d5fb6dce63e61bb46b1e6cee822"
+      "sha256": "aae629a563596ecd281a07342ec5e4fdfebc0207cfc25bda4448ee501cc01a14"
     },
     "legal_cite/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "62b32613cf2744b4ed1ec11725e73b6ecf3d7a62e35be179ba38ffd4400e1c4d"
+      "sha256": "cd2cf45d7f6f3a31d6bbc0ee8fc0eac685d9de105c0f702dd80630278702b48b"
     },
     "legal_cite/pdf_tj.py": {
       "executable": false,
@@ -163,7 +163,7 @@
     "testy/podjednostki.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "70a3d2850a5be56a61db7fbeb192e6f1c13523c59908be25857091b9977069a3"
+      "sha256": "7399367668337089584f29b6b477e858c15ad23b75e52a332a68af8d7ab9d332"
     },
     "testy/pokrycie.py": {
       "executable": false,
@@ -184,6 +184,21 @@
       "executable": false,
       "kind": "file",
       "sha256": "f52eaf4e377c85e3ecaf6660b177bc0e8af11b7ea155a82a1d86d05b4cab179e"
+    },
+    "testy/przepisy_zmieniajace.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "d87324e5940d127a27dd69b05f1d43678fad61ea4dc3a647b63d2dd03397f351"
+    },
+    "testy/przepisy_zmieniajace_dodatek.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "0a23885c355479e401df89a15b67685897531f2ed209ef5d4f3c1608e63e95b8"
+    },
+    "testy/przepisy_zmieniajace_roznicowy.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "3fea5adf3a93ce1374a90788838c818a333077a799a281fffaa092446ef05cd6"
     },
     "testy/przyszle.py": {
       "executable": false,
