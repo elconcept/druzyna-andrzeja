@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "b2baa2aca23a7cc38d46c3867c446347b45b01be",
+  "revision": "a08c03c1a485e5d54e5ac495220f63f9850a0da3",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -28,7 +28,7 @@
     "legal_cite/core.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "bff7417488a3dd6aa2c63e12bc25f500426f9eaf74f46b756d15c64d2afdb340"
+      "sha256": "dbce305927262896af0c7a48167628cb014a84a2c98587bfd90d190606aa1d6e"
     },
     "legal_cite/na_dzien.py": {
       "executable": false,
@@ -38,7 +38,7 @@
     "legal_cite/pdf_tj.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "59239d6743bc98c684b4add4bb53195d881f83a9a8b8cf4456bb9a734b3a397a"
+      "sha256": "9e496920cff07f9d4182b111088dc1d4de1e29f11c7b9409a5c4e442c09a6eea"
     },
     "legal_cite/rozgrzewka.py": {
       "executable": false,
@@ -79,6 +79,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "4c324352fb4f279243b7660d41d3dbc3c7baf779cef5aa0a600cdff077f2772b"
+    },
+    "testy/dwa_brzmienia_ustepu.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "59fdb2d5787972ab290eeddce24f6dce73b057b18b993b5f76c35a2c851688e5"
     },
     "testy/eu_skonsolidowane.py": {
       "executable": false,
