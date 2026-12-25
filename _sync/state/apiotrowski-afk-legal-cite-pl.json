@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "a08c03c1a485e5d54e5ac495220f63f9850a0da3",
+  "revision": "90964b9bcc29ce68b1a4879fcf4d4e471e5a1f58",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -18,7 +18,7 @@
     "README.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "d3add8a8c20f1306e557305bd0150ab084d981d5f079a13a151758822f84657f"
+      "sha256": "a37ba40ef11026754db4598d47ef6e76bef7f7ce52513baccc00efa4eba34113"
     },
     "legal_cite/__init__.py": {
       "executable": false,
@@ -28,17 +28,17 @@
     "legal_cite/core.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "dbce305927262896af0c7a48167628cb014a84a2c98587bfd90d190606aa1d6e"
+      "sha256": "a9b4a4b0c2e8574095457521014efb3787a0ea14398b20c6e259b46874b30eb9"
     },
     "legal_cite/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "672f9b819d478dba4d0cdaf85b4b6452618273c0ac341ff418d51917b5fb9cd7"
+      "sha256": "8235dea7f1feb5f3b89be0dd6f8ea2674725b47b975387b496dea4218f2a1092"
     },
     "legal_cite/pdf_tj.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "9e496920cff07f9d4182b111088dc1d4de1e29f11c7b9409a5c4e442c09a6eea"
+      "sha256": "2ec5260d5efd41167db5815778c02a80fd474f10af6fcd360f019f40c6dbda0f"
     },
     "legal_cite/rozgrzewka.py": {
       "executable": false,
@@ -184,6 +184,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "f4c2dc3f59cbf5840220025a6309c37628f7d1f1973c384ec72e06cb54dc6436"
+    },
+    "testy/pisownia_i_sklejki.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "641ce39d71d056bdde1d9a3c464d2f38d5a8b72123a33cf05f72994b09ad30e9"
     },
     "testy/podjednostki.py": {
       "executable": false,
