@@ -7,6 +7,7 @@ nie pierwotne z dnia ogłoszenia.
 """
 from __future__ import annotations
 
+import asyncio
 import bisect
 import contextvars
 import datetime as _dt
@@ -256,6 +257,32 @@ _tj_cache: dict[str, tuple[float, list[dict]]] = {}
 _TJ_TTL = 6 * 3600
 
 
+class AwariaMetadanych(Exception):
+    """ELI nie oddało metadanych aktu (sieć, 5xx, treść, która nie opisuje aktu)."""
+
+
+async def _pobierz_metadane(c: httpx.AsyncClient, ident: str) -> dict:
+    """Metadane aktu z ELI albo AwariaMetadanych; przy każdym niepowodzeniu jedno ponowienie. Odpowiedź musi
+    opisywać TEN akt (pole ELI): przeciążone API oddaje JSON bez tego pola, a akt bez wykazu t.j. wygląda
+    jak akt, który nigdy nie miał tekstu jednolitego."""
+    url = f"https://api.sejm.gov.pl/eli/acts/{ident}"
+    powod = ""
+    for proba in range(2):
+        if proba:
+            await asyncio.sleep(1)
+        try:
+            r = await (c.get(url, timeout=10) if proba else c.get(url))
+            r.raise_for_status()
+            meta = r.json()
+        except (httpx.HTTPError, ValueError) as e:
+            powod = type(e).__name__
+            continue
+        if isinstance(meta, dict) and meta.get("ELI") == ident and isinstance(meta.get("references") or {}, dict):
+            return meta
+        powod = "nierozpoznana odpowiedź"
+    raise AwariaMetadanych(f"{ident}: {powod}")
+
+
 async def _teksty_jednolite(info: dict) -> list[dict]:
     """Teksty jednolite aktu od najnowszego, z informacją, czy API daje HTML.
 
@@ -264,6 +291,10 @@ async def _teksty_jednolite(info: dict) -> list[dict]:
     aż do pierwszego z HTML — starsze nie są potrzebne. Od 2025 r. API ELI
     nie publikuje HTML dla Dz.U., więc najnowszy wpis bywa tylko w PDF, a
     pierwszy z HTML jest o rok lub dwa starszy. Na końcu listy oryginał aktu.
+
+    Bez metadanych aktu nie znamy tekstów jednolitych, a bez metadanych najnowszego
+    t.j. jego daty — wtedy lista jest pusta (odmowa). Wcześniej jeden błąd sieci
+    dawał oryginał z dnia ogłoszenia jako tekst aktualny (art. 118 k.c. z 1964 r.).
     """
     key = _klucz_pl(info)
     if key in _tj_cache and time.monotonic() - _tj_cache[key][0] < _TJ_TTL:
@@ -273,16 +304,16 @@ async def _teksty_jednolite(info: dict) -> list[dict]:
     awaria = False
     async with httpx.AsyncClient(follow_redirects=True, timeout=25, headers=_HEADERS) as c:
         idents: list[str] = []
-        zmieniajace: list[dict] = []
         try:
-            meta = (await c.get(f"{base}/{info['pub']}/{info['year']}/{info['pos']}")).json()
-            for ent in (meta.get("references") or {}).get("Inf. o tekście jednolitym", []):
-                parts = (ent.get("id") or "").split("/")
-                if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
-                    idents.append("/".join(parts))
-            zmieniajace = (meta.get("references") or {}).get("Akty zmieniające", [])
-        except Exception:
-            pass
+            meta = await _pobierz_metadane(c, f"{info['pub']}/{info['year']}/{info['pos']}")
+        except AwariaMetadanych as e:
+            logger.warning("api eli: brak metadanych aktu (%s) — odmowa", e)
+            return []
+        for ent in (meta.get("references") or {}).get("Inf. o tekście jednolitym", []):
+            parts = (ent.get("id") or "").split("/")
+            if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+                idents.append("/".join(parts))
+        zmieniajace: list[dict] = (meta.get("references") or {}).get("Akty zmieniające", [])
         idents = sorted(set(idents), key=lambda s: (int(s.split("/")[1]), int(s.split("/")[2])),
                         reverse=True)[:4]
         idents.append(f"{info['pub']}/{info['year']}/{info['pos']}")  # fallback: oryginał
@@ -290,8 +321,11 @@ async def _teksty_jednolite(info: dict) -> list[dict]:
             wpis = {"id": ident, "html": False, "html_text": None, "meta": {},
                     "zmieniajace": zmieniajace, "html_awaria": False}
             try:
-                wpis["meta"] = (await c.get(f"{base}/{ident}")).json()
-            except Exception:
+                wpis["meta"] = await _pobierz_metadane(c, ident)
+            except AwariaMetadanych as e:
+                if not out:
+                    logger.warning("api eli: brak metadanych najnowszego t.j. (%s) — odmowa", e)
+                    return []
                 awaria = True
             # HTML istnieje tylko, gdy metadane tak mówią (textHTML); 5xx albo błąd
             # sieci przy takim akcie to awaria API, nie brak HTML
@@ -327,8 +361,24 @@ def _nowelizacje_po(zmieniajace: list[dict], data: str,
         return [], []
     dzis_iso = (dzis or _dt.date.today()).isoformat()
     po = sorted(((e.get("id") or "?", e.get("date") or "") for e in zmieniajace
-                 if (e.get("date") or "") > data), key=lambda x: (x[1], x[0]))
+                 if _data_iso(e.get("date")) and e["date"] > data), key=lambda x: (x[1], x[0]))
     return [x for x in po if x[1] <= dzis_iso], [x for x in po if x[1] > dzis_iso]
+
+
+def _nowelizacje_bez_daty(zmieniajace: list[dict]) -> list[str]:
+    """Akty zmieniające bez daty zmian w wykazie ELI (np. Dz.U. 2024 poz. 1688 przy ustawie o cudzoziemcach).
+    Brak daty nie rozstrzyga, czy zmiany weszły w życie ani czy t.j. je uwzględnia. Ogłoszenie przed t.j. nie
+    uzasadnia pominięcia wpisu: wejście w życie bywa zależne od późniejszego zdarzenia."""
+    return sorted({e.get("id") or "?" for e in zmieniajace if not _data_iso(e.get("date"))})
+
+
+def _data_iso(wartosc) -> bool:
+    """Czy wartość jest datą RRRR-MM-DD. Zapis nieczytelny („0000-00-00”) porównany jako napis wyglądałby
+    jak data sprzed t.j. i potwierdzał aktualność."""
+    try:
+        return bool(re.fullmatch(r"\d{4}-\d\d-\d\d", wartosc) and _dt.date.fromisoformat(wartosc))
+    except (TypeError, ValueError):
+        return False
 
 
 def _adres_dz_u(ident: str) -> str:
@@ -357,6 +407,16 @@ def _aktualnosc_pl(zmieniajace: list[dict], data_tj: str) -> tuple[str, str, str
     Lista zamiast licznika: model może zacytować i sprawdzić konkretny akt.
     Nowelizacje oczekujące są osobno — nie zmieniają dzisiejszego brzmienia,
     ale zmienią je w podanym dniu (umowy, terminy)."""
+    bez_daty = _nowelizacje_bez_daty(zmieniajace)
+    opis_bez_daty = pole_bez_daty = ""
+    if bez_daty:
+        opis_bez_daty = (". Bez daty w wykazie ELI (nie wiadomo, czy i kiedy weszły w życie ani czy t.j. je "
+                         "uwzględnia): " + ", ".join(_adres_dz_u(i) for i in bez_daty))
+        pole_bez_daty = "; nowelizacje_bez_daty=" + ",".join(bez_daty)
+    if not data_tj:     # bez daty t.j. nie ma z czym porównać wykazu; pusta lista nie znaczy „brak nowelizacji”
+        return ("nieustalona — API ELI nie podaje daty tego tekstu jednolitego, więc nie wiadomo, które "
+                "nowelizacje weszły w życie po nim" + opis_bez_daty, "nieustalona_brak_daty_tj",
+                "; nowelizacje_po_tj=nieustalone; nowelizacje_oczekujace=nieustalone" + pole_bez_daty)
     weszle, oczekujace = _nowelizacje_po(zmieniajace, data_tj)
     if weszle:
         n = len(weszle)
@@ -366,6 +426,10 @@ def _aktualnosc_pl(zmieniajace: list[dict], data_tj: str) -> tuple[str, str, str
                  f"{_odmiana_nowelizacji(n)}: {_lista_nowelizacji(weszle)}; "
                  f"sprawdź, czy dotyczy to tego artykułu")
         kod = f"nieustalona_{len(weszle)}_nowelizacji_po_tj"
+    elif bez_daty:
+        tekst = (f"nieustalona — wykaz aktów zmieniających w API ELI nie podaje po dacie tego t.j. ({data_tj}) "
+                 f"żadnej nowelizacji z datą, która już minęła, ale zawiera nowelizacje bez daty")
+        kod = f"nieustalona_{len(bez_daty)}_nowelizacji_bez_daty"
     else:
         tekst = (f"wg wykazu aktów zmieniających w API ELI po dacie tego t.j. "
                  f"({data_tj}) nie weszła w życie żadna nowelizacja")
@@ -373,8 +437,10 @@ def _aktualnosc_pl(zmieniajace: list[dict], data_tj: str) -> tuple[str, str, str
     if oczekujace:
         tekst += (f". Oczekuje (jeszcze nie obowiązuje, data wg wykazu ELI): "
                   f"{_lista_nowelizacji(oczekujace)}")
+    tekst += opis_bez_daty
     pola = ("; nowelizacje_po_tj=" + (",".join(f"{i}@{d}" for i, d in weszle) or "brak")
-            + "; nowelizacje_oczekujace=" + (",".join(f"{i}@{d}" for i, d in oczekujace) or "brak"))
+            + "; nowelizacje_oczekujace=" + (",".join(f"{i}@{d}" for i, d in oczekujace) or "brak")
+            + pole_bez_daty)
     return tekst, kod, pola
 
 
@@ -1555,16 +1621,14 @@ def _podstawa_tekstu(info: dict) -> str:
     if not zr or len(zr) != 3:
         return ""
     ident, data, zmieniajace = zr
-    if not data:
-        return f"\n(tekst jednolity {ident})"
     aktualnosc, _, _ = _aktualnosc_pl(zmieniajace, data)
-    return f"\n(tekst jednolity {ident} z {data})\nAktualność: {aktualnosc}"
+    return f"\n(tekst jednolity {ident}{f' z {data}' if data else ''})\nAktualność: {aktualnosc}"
 
 
 def _dla_modelu_html(info: dict) -> str:
     """Linia [dla modelu] dla ścieżki, w której najnowszy t.j. jest w HTML."""
     zr = _zrodlo.get(_klucz_pl(info))
-    if not zr or len(zr) != 3 or not zr[1]:
+    if not zr or len(zr) != 3:
         return ""
     ident, data, zmieniajace = zr
     _, kod, pola = _aktualnosc_pl(zmieniajace, data)
@@ -1598,6 +1662,11 @@ def _wybierz_brzmienie(trafienia: list, dzis: _dt.date) -> tuple[int, bool]:
     return wybor, nieznane
 
 
+def _odmowa_metadane(info: dict, ref: str) -> str:
+    return (f"❌ {ref} {info['name']}: nie udało się pobrać metadanych z api.sejm.gov.pl, więc nie wiadomo, "
+            "który tekst jest aktualny — brzmienia nie podaję. Spróbuj za chwilę.")
+
+
 async def _odpowiedz_tekst_u(info: dict, art: str, ustep: str | None, ref: str) -> str:
     """Akt bez tekstu jednolitego w Dz.U., z tekstem ujednoliconym Kancelarii Sejmu
     w ELI (Konstytucja). Tekst nieurzędowy: kontrola warstwy tekstowej PDF i sprawdzenie,
@@ -1608,7 +1677,10 @@ async def _odpowiedz_tekst_u(info: dict, art: str, ustep: str | None, ref: str) 
     if not pdf_tj.konwerter_dostepny():
         return f"❌ {ref} {info['name']}: konwerter eli2md nie jest zainstalowany po stronie serwera"
     async with httpx.AsyncClient(follow_redirects=True, timeout=30, headers=_HEADERS) as c:
-        meta = (await c.get(f"https://api.sejm.gov.pl/eli/acts/{ident}")).json()
+        try:
+            meta = await _pobierz_metadane(c, ident)
+        except AwariaMetadanych:
+            return _odmowa_metadane(info, ref)
     try:
         od = await pdf_tj.odczyt(ident, meta, plik_u=info["tekst_u"])
     except Exception as e:  # sieć, uszkodzony PDF, błąd konwertera
@@ -1663,7 +1735,7 @@ async def _odpowiedz_pl(info: dict, art: str, ustep: str | None, ref: str) -> st
         return await _odpowiedz_tekst_u(info, art, ustep, ref)
     tj = await _teksty_jednolite(info)
     if not tj:
-        return f"❌ Nie udało się pobrać metadanych {info['name']} z api.sejm.gov.pl"
+        return _odmowa_metadane(info, ref)
     najnowszy = tj[0]
     if najnowszy.get("html_awaria") and najnowszy["meta"].get("textPDF"):
         # Awaria HTML ELI (wszystkie text.html → 500, np. 26.10.2026), a ten sam t.j.

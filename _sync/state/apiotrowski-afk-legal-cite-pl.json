@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "90964b9bcc29ce68b1a4879fcf4d4e471e5a1f58",
+  "revision": "81e6c77b6cda193e28bcc43a5b8f726b2b19e10b",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -18,7 +18,7 @@
     "README.md": {
       "executable": false,
       "kind": "file",
-      "sha256": "a37ba40ef11026754db4598d47ef6e76bef7f7ce52513baccc00efa4eba34113"
+      "sha256": "744cb9293582c75fc21e08cd52713900253109e7b0b04f0d6562fb8187bfa747"
     },
     "legal_cite/__init__.py": {
       "executable": false,
@@ -28,12 +28,12 @@
     "legal_cite/core.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "a9b4a4b0c2e8574095457521014efb3787a0ea14398b20c6e259b46874b30eb9"
+      "sha256": "e4f9880d8898bc781f2ec2f91e65edd388271686005f4068370ced62d0e6a9f3"
     },
     "legal_cite/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "8235dea7f1feb5f3b89be0dd6f8ea2674725b47b975387b496dea4218f2a1092"
+      "sha256": "5d097f0a7d4ea025dacb44aec51015bc5c1cb9ec57eabdb879038f43c412a5b1"
     },
     "legal_cite/pdf_tj.py": {
       "executable": false,
@@ -68,12 +68,17 @@
     "testy/awaria_api.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "8f991483a18aa4e57908ffac17a9031cc1b97909cbcae60976d529ae6cf5ddf0"
+      "sha256": "c41f186973167c213ac3226c6d8ad8a668b6346ded48dbc8e6191377805d2d8f"
     },
     "testy/awaria_html_pdf.py": {
       "executable": false,
       "kind": "file",
       "sha256": "0bb51887e545501c1093a938b2dd3e3b0d7fe404f1c504e7ebda4dbb21df50c2"
+    },
+    "testy/awaria_metadanych.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "a62b18f9635054df2aa32bdce3b0046cc8f47cee04bd20d9a0fa02a823dc8622"
     },
     "testy/daty.py": {
       "executable": false,
@@ -164,6 +169,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "d16a5fd56e1f2e8ab21145b54280b1fc3ea1827862ab936938f562438151883b"
+    },
+    "testy/nowelizacje_bez_daty.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "dded96ed0adcf1e94a82c27b3b9d9f4867ece84654d9fdc6b0560f4f1acdb7a7"
     },
     "testy/numery.py": {
       "executable": false,
