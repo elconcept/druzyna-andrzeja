@@ -130,12 +130,15 @@ _jedn_dzien: dict[str, _dt.date] = {}   # klucz aktu → dzień, na który wybra
 _odn_cache: dict[str, dict] = {}
 # (klucz aktu, numer po naprawie) → numer, jaki wydrukowało źródło
 _zlepki: dict[tuple[str, str], str] = {}
-# Wyrazy sklejone w samym HTML z ELI (w jednym węźle tekstu), rozdzielone w PDF tego samego t.j.
-# Lista zamknięta form, które nie są słowami: z porównania HTML z PDF ustaw ze słownika
-# (25.12.2026, #17) — 11 miejsc w 7 ustawach, np. art. 65¹ u.r.p., 447 k.p.c., 279 k.p.k., 138o O.p.
+# Wyrazy sklejone w samym HTML z ELI (w jednym węźle tekstu), rozdzielone w PDF albo w innym t.j. tej samej
+# ustawy. Lista zamknięta form, które nie są słowami. Przegląd 27.12.2026: wszystkie 273 teksty HTML ustaw ze
+# słownika, bo pytanie na dzień sięga też do starszych t.j. (#17). Form, które bywają słowami („winnej”,
+# „wjazdach”, „niema”), nie ruszamy; „iw” (od „iwa”) tylko przed „art.”.
 _SKLEJKI_HTML_RE = re.compile(
-    r"(?<!\w)(?:(?:([Ww])(razie|zakresie|przypadku|toku|sprawie)|(z)(dnia)|(rejonowy)(miejsca))(?!\w)"
-    r"|(w)(art\.)(?=\s*\d))")
+    r"(?<!\w)(?:(?:([Ww])(razie|zakresie|przypadku|toku|sprawie|sprawach|celu|związku|okresie|postępowaniu"
+    r"|warunkach|wypadku|terminie|następnym|rolnictwie|tym|życie(?! się))|(z)(dnia)|(o)(którym)|(i)(pkt|zakończono|w(?=\s+art\.))"
+    r"|(rejonowy)(miejsca|dla)|(okręgowy)(jest)|(konsumentów)(wezwie|jest)|(dotyczącym)(europejskiego)"
+    r"|(dokonuje)(nie))(?!\w)|([wi])(art\.)(?=\s*\d))")
 # (klucz aktu, treść artykułu po poprawce) → treść sprzed poprawki
 _przed_poprawka: dict[tuple[str, str], str] = {}
 
@@ -258,8 +261,10 @@ _tj_cache: dict[str, tuple[float, list[dict]]] = {}
 _TJ_TTL = 6 * 3600
 
 
-class AwariaMetadanych(Exception):
-    """ELI nie oddało metadanych aktu (sieć, 5xx, treść, która nie opisuje aktu)."""
+class AwariaMetadanych(ValueError):
+    """ELI nie oddało metadanych aktu (sieć, 5xx, treść, która nie opisuje aktu). http — kod błędu
+    HTTP ostatniej próby; None, gdy skończyła się inaczej."""
+    http: int | None = None
 
 
 async def _pobierz_metadane(c: httpx.AsyncClient, ident: str) -> dict:
@@ -267,21 +272,25 @@ async def _pobierz_metadane(c: httpx.AsyncClient, ident: str) -> dict:
     opisywać TEN akt (pole ELI): przeciążone API oddaje JSON bez tego pola, a akt bez wykazu t.j. wygląda
     jak akt, który nigdy nie miał tekstu jednolitego."""
     url = f"https://api.sejm.gov.pl/eli/acts/{ident}"
-    powod = ""
+    powod, http = "", None
     for proba in range(2):
         if proba:
             await asyncio.sleep(1)
+        http = None
         try:
             r = await (c.get(url, timeout=10) if proba else c.get(url))
             r.raise_for_status()
             meta = r.json()
         except (httpx.HTTPError, ValueError) as e:
             powod = type(e).__name__
+            http = e.response.status_code if isinstance(e, httpx.HTTPStatusError) else None
             continue
         if isinstance(meta, dict) and meta.get("ELI") == ident and isinstance(meta.get("references", {}), dict):
             return meta
         powod = "nierozpoznana odpowiedź"
-    raise AwariaMetadanych(f"{ident}: {powod}")
+    awaria = AwariaMetadanych(f"{ident}: {powod}")
+    awaria.http = http
+    raise awaria
 
 
 async def _teksty_jednolite(info: dict) -> list[dict]:
@@ -1902,23 +1911,35 @@ async def _odpowiedz_pdf(info: dict, tj: list[dict], art: str, ustep: str | None
         return _odmowa_pdf(info, ref, ident, adres, url_pdf,
                            f"kontrola warstwy tekstowej PDF {kontrola_pdf}", starszy_id)
 
-    pisownia: list[tuple[str, str]] = []
+    pisownia: list[tuple[str, str]] = []        # różnice odstępów, które zostają w podanym tekście
+    przeniesiona: list[tuple[str, str]] = []    # „nie” złączone za najnowszym drukiem
     uwaga_odstepu = ""
     if rel == "identyczny":
         # Dwa niezależne źródła dają te same słowa: podajemy tekst urzędowy
-        # (HTML), a najnowszy t.j. potwierdza, że artykuł się nie zmienił.
+        # (HTML), a najnowszy t.j. potwierdza, że artykuł się nie zmienił. Pisownia „nie”
+        # idzie za najnowszym drukiem — wtedy to już nie jest dosłowny tekst z HTML (#17).
         tekst = next(h for h in html_teksty
                      if pdf_tj.klucz_porownania(h) == pdf_tj.klucz_porownania(jedn.tekst))
         uwaga_odstepu = _uwaga_sklejki(_klucz_pl(info), tekst, ustep)
-        pisownia = _pisownia_w_pdf(tekst, jedn, ustep)
-        zrodlo = "urzedowy_html"
-        wiernosc = "potwierdzona_identycznym_brzmieniem_w_najnowszym_tj"
-        naglowek = (f"(źródło: api.sejm.gov.pl, tekst urzędowy HTML t.j. {starszy_id}; "
-                    + ("treść zgodna, różnice w rozdzieleniu wyrazów" if pisownia
-                       else "brzmienie identyczne")
+        roznice = _pisownia_w_pdf(tekst, jedn, ustep)
+        if roznice:
+            z_html, druk = tekst, jedn.czysty()
+            tekst, przeniesiona = pdf_tj.lacz_nie_jak_w_druku(z_html, druk, od.raw_tok)
+            if ustep and przeniesiona:      # tylko zmiany w ustępie, który trafi do odpowiedzi
+                przed, po = _cut_ustep(z_html, ustep), _cut_ustep(tekst, ustep)
+                przeniesiona = pdf_tj.lacz_nie_jak_w_druku(przed, po, od.raw_tok)[1] if przed and po else []
+            pisownia = _pisownia_w_pdf(tekst, jedn, ustep)
+        zrodlo = "urzedowy_html_z_pisownia_nie_z_pdf" if przeniesiona else "urzedowy_html"
+        wiernosc = ("potwierdzona_bez_odstepow_i_interpunkcji_w_najnowszym_tj" if roznice
+                    else "potwierdzona_identycznym_brzmieniem_w_najnowszym_tj")
+        naglowek = (f"(źródło: api.sejm.gov.pl, tekst urzędowy HTML t.j. {starszy_id}"
+                    + (", pisownia „nie” wg najnowszego t.j.; " if przeniesiona else "; ")
+                    + ("treść zgodna (porównanie bez odstępów, interpunkcji i wielkości liter)" if roznice else "brzmienie identyczne")
                     + f" w najnowszym t.j. {adres} z {od.data_tj}, "
                     f"dostępnym tylko w PDF — odczyt {od.konwerter}, kontrola pdftotext: "
-                    f"{kontrola_pdf})")
+                    f"{kontrola_pdf})"
+                    + (f"\n⚠ TEKST Z DWÓCH ŹRÓDEŁ — słowa z urzędowego HTML, pisownia „nie” z NIEURZĘDOWEGO odczytu "
+                       f"PDF (sha256 {od.sha256[:16]}…); wiążący jest PDF: {url_pdf}" if przeniesiona else ""))
     else:
         if rel == "rozny":
             miedzy = _nowelizacje_miedzy(zmieniajace, data_html, od.data_tj)
@@ -1964,8 +1985,10 @@ async def _odpowiedz_pdf(info: dict, tj: list[dict], art: str, ustep: str | None
     aktualnosc, akt_kod, pola_nowel = _aktualnosc_pl(zmieniajace, od.data_tj)
 
     uwagi = "".join("\n\n" + u for u in jedn.uwagi)
-    if zrodlo == "urzedowy_html":
+    if rel == "identyczny":
         uwagi = uwaga_odstepu + uwagi
+        if przeniesiona:
+            uwagi = pdf_tj.uwaga_przeniesienia(przeniesiona, f"{adres}, odczyt PDF", starszy_id) + uwagi
         if pisownia:
             uwagi = pdf_tj.uwaga_pisowni(pisownia, f"w najnowszym t.j. ({adres}, odczyt PDF)") + uwagi
     if len(trafienia) > 1:
@@ -1981,12 +2004,15 @@ async def _odpowiedz_pdf(info: dict, tj: list[dict], art: str, ustep: str | None
     znacznik = "📜" if zrodlo == "urzedowy_html" else "📄"
     cytuj = (f"tekst urzędowy, t.j. {starszy_id}, potwierdzony w {adres}"
              if zrodlo == "urzedowy_html" else
+             f"{adres}, słowa wg urzędowego HTML t.j. {starszy_id}, pisownia wg nieurzędowego odczytu PDF"
+             if przeniesiona else
              f"nieurzędowy odczyt {adres} (PDF), nie tekst urzędowy")
     return (f"{znacznik} **{info['name']}**, {ref}\n{naglowek}\n"
             f"Aktualność: {aktualnosc}\n\n{tekst}{uwagi}\n\n"
             f"[dla modelu] zrodlo={zrodlo}; wiernosc={wiernosc}; aktualnosc={akt_kod}"
             f"{pola_nowel}; "
-            + ("pisownia=inna_w_najnowszym_tj; " if pisownia else "")
+            + ("pisownia=inna_w_najnowszym_tj; " if pisownia else
+               "pisownia=z_najnowszego_tj; " if przeniesiona else "")
             + f"cytuj_jako=„{cytuj}”; nie_nazywaj_tekstem_urzedowym="
             f"{'nie_dotyczy' if zrodlo == 'urzedowy_html' else 'tak'}")
 
@@ -2028,23 +2054,21 @@ async def _akt_z_adresu(tekst: str) -> dict | str | None:
         rok, poz = m.group("rok"), m.group("poz")
     else:
         pub, rok, poz = m.group("pub2").upper(), m.group("rok2"), m.group("poz2")
-    ident = klucz = f"{pub}/{rok}/{poz}"
+    ident = klucz = f"{pub}/{rok}/{poz.lstrip('0') or '0'}"   # „poz. 093” to pozycja 93
     if klucz in _akty_z_adresu and time.time() - _akty_z_adresu[klucz][0] < _KATALOG_TTL:
         return _akty_z_adresu[klucz][1]
-    base = "https://api.sejm.gov.pl/eli/acts"
     async with httpx.AsyncClient(follow_redirects=True, timeout=25, headers=_HEADERS) as c:
-        r = await c.get(f"{base}/{ident}")
-        if r.status_code == 404:
-            return (f"❌ W {'Dzienniku Ustaw' if pub == 'DU' else 'Monitorze Polskim'} nie ma pozycji "
-                    f"{_adres_dz_u(ident)} (API ELI: 404).")
-        r.raise_for_status()
-        meta = r.json()
+        try:
+            meta = await _pobierz_metadane(c, ident)
+        except AwariaMetadanych as e:
+            if e.http == 404:
+                return (f"❌ W {'Dzienniku Ustaw' if pub == 'DU' else 'Monitorze Polskim'} nie ma pozycji "
+                        f"{_adres_dz_u(ident)} (API ELI: 404).")
+            raise
         dla = (meta.get("references") or {}).get("Tekst jednolity dla aktu") or []
         if dla and dla[0].get("id"):
             ident = dla[0]["id"]
-            r = await c.get(f"{base}/{ident}")
-            r.raise_for_status()
-            meta = r.json()
+            meta = await _pobierz_metadane(c, ident)
     if meta.get("type") in _TYPY_UMOWY:
         wynik = (f"❌ {_adres_dz_u(ident)} to {(meta.get('type') or 'akt').lower()} "
                  f"({(meta.get('title') or '')[:100]}). Umowy międzynarodowe są w ELI tylko jako PDF "
@@ -2717,11 +2741,13 @@ async def verify_article(citation: str) -> str:
 
     try:
         info = await _akt_z_adresu(act)
-    except httpx.HTTPError:
+    except (httpx.HTTPError, AwariaMetadanych):
         return f"❌ Nie udało się pobrać metadanych aktu {act} z api.sejm.gov.pl"
     if info is None:
         try:
             info = await _rozporzadzenie_z_tytulu(act)
+        except AwariaMetadanych:
+            return f"❌ Nie udało się pobrać metadanych aktu {act} z api.sejm.gov.pl"
         except httpx.HTTPError:
             return f"❌ Nie udało się przeszukać rozporządzeń w api.sejm.gov.pl"
     if info is None:
