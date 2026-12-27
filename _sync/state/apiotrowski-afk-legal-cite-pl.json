@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "81e6c77b6cda193e28bcc43a5b8f726b2b19e10b",
+  "revision": "38b84e22dcf8b700715eaece9ddfbc0e7c412d92",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -28,7 +28,7 @@
     "legal_cite/core.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "e4f9880d8898bc781f2ec2f91e65edd388271686005f4068370ced62d0e6a9f3"
+      "sha256": "7371cf427a8c98814af8244c97a5191390925370c67ecbbb3736d63f22acf5b7"
     },
     "legal_cite/na_dzien.py": {
       "executable": false,
@@ -38,7 +38,7 @@
     "legal_cite/pdf_tj.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "2ec5260d5efd41167db5815778c02a80fd474f10af6fcd360f019f40c6dbda0f"
+      "sha256": "030e18b52005c05c784eec28445b300714da1f7d7a3052028f4cbe173325787f"
     },
     "legal_cite/rozgrzewka.py": {
       "executable": false,
@@ -78,7 +78,7 @@
     "testy/awaria_metadanych.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "a62b18f9635054df2aa32bdce3b0046cc8f47cee04bd20d9a0fa02a823dc8622"
+      "sha256": "86c7e6de89864c87f1e9e7ed8df9a3eba71fbe4dc77c1c33dd297f6c326dd3c1"
     },
     "testy/daty.py": {
       "executable": false,
@@ -189,6 +189,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "f12277694acfa25b097d050446ca96096da86fa3d076f08f978b9e661ba51eb7"
+    },
+    "testy/pamiec_podreczna.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "d74004afa116982ccfc581f0fe9c553eb3fc9f702a502519b818bcc7d6412b68"
     },
     "testy/pdf_wiernosc.py": {
       "executable": false,
