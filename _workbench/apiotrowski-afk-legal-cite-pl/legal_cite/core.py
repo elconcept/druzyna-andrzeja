@@ -1308,9 +1308,34 @@ def _wybierz_podjednostki_html(html: str, mapa: dict[str, str], dzis: _dt.date,
 # drukuje „<B>Art. 15. </B>” w akapicie art. 14 ust. 4 i nie daje art. 15 własnej jednostki.
 _STRUKTURA_W_ART_RE = re.compile(
     r'<div class="unit unit_(?:chpt|bran|sect|schp|subchpt|titl|book|part|divi)\b', re.IGNORECASE)
-_OBCY_AKAPIT_RE = re.compile(
-    r'<div data-template="xText"[^>]*\bALIGN="center"[^>]*>.*?</div>'
-    r'|<div data-template="xText"[^>]*>\s*\(Dz\.\s*U\.[^()<]*\)\s*\.?\s*</div>', re.IGNORECASE | re.DOTALL)
+_AKAPIT_CENTER_RE = re.compile(
+    r'<div data-template="xText"[^>]*\bALIGN="center"[^>]*>(.*?)</div>', re.IGNORECASE | re.DOTALL)
+_ZABLAKANY_DZU_RE = re.compile(
+    r'<div data-template="xText"[^>]*>\s*\(Dz\.\s*U\.[^()<]*\)\s*\.?\s*</div>', re.IGNORECASE)
+# samo oznaczenie jednostki z numerem („Rozdział 2”, „DZIAŁ IIda”) albo adnotacja „(oznaczenie rozdziału 1 … uchylone)”
+_NAGLOWEK_JEDNOSTKI_RE = re.compile(
+    r'(?:dział|rozdział|oddział|tytuł|księga|część)\s+(?:[IVXLCDM]+|\d+)[a-z]{0,3}\.?$'
+    r'|\((?=[^()]*(?:uchylon|skreślon))[^()]*(?:rozdział|dział|tytuł|księg|częś|przepis|oznaczeni)[^()]*\)[^()]*$',
+    re.IGNORECASE)
+
+
+def _bez_obcych_akapitow(html: str) -> str:
+    """Usuwa z artykułu wyśrodkowane nagłówki i zabłąkane przypisy. Samo wyśrodkowanie nie wystarcza: ELI środkuje
+    też treść (art. 68 § 1 k.p. w t.j. 2022, wzory w art. 27 u.p.d.o.f.), a jej usunięcie dawało puste „§ 1.”."""
+    def zamien(m: re.Match) -> str:
+        def tekst(h: str) -> str:
+            return re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+        # przypis stoi po oznaczeniu jednostki; przy odnośniku przed treścią nic nie odcinamy
+        bez_przypisu = re.sub(r'<A\b[^>]*gloss-link.*', '', m.group(1), flags=re.IGNORECASE | re.DOTALL)
+        if not tekst(bez_przypisu):
+            bez_przypisu = m.group(1)
+        # nagłówek jest pogrubiony w całości; zdanie z pogrubionym słowem zostaje
+        niepogrubione = tekst(re.sub(r'<B\b[^>]*>.*?</B>', ' ', bez_przypisu, flags=re.IGNORECASE | re.DOTALL))
+        naglowek = not niepogrubione or _NAGLOWEK_JEDNOSTKI_RE.match(tekst(bez_przypisu))
+        return "" if naglowek else m.group(0)
+    return _ZABLAKANY_DZU_RE.sub("", _AKAPIT_CENTER_RE.sub(zamien, html))
+
+
 _WKLEJONY_ART_RE = re.compile(r'<B\b[^>]*>\s*Art\.(?:\s|&nbsp;)*(\d+[a-z]*)\s*\.\s*</B>', re.IGNORECASE)
 
 
@@ -1339,10 +1364,10 @@ def _jednostki_html(key: str, raw_html: str) -> list[tuple[str, str, _dt.date | 
         struktura = _STRUKTURA_W_ART_RE.search(fragment, 1)
         if struktura and "cite-box" not in fragment[:struktura.start()]:
             fragment = fragment[:struktura.start()]
-        # wyśrodkowany akapit to nagłówek („CZĘŚĆ WOJSKOWA” w § 2 art. 316 k.k., t.j. 2016),
+        # wyśrodkowany akapit bywa nagłówkiem („CZĘŚĆ WOJSKOWA” w § 2 art. 316 k.k., t.j. 2016),
         # a samotne „(Dz. U. poz. 1638).” to zabłąkany przypis (art. 430 k.c., t.j. 2020)
         if "cite-box" not in fragment:
-            fragment = _OBCY_AKAPIT_RE.sub("", fragment)
+            fragment = _bez_obcych_akapitow(fragment)
             # odnośnik-glosa z wykazem dyrektyw w treści artykułu (art. 516 k.s.h., t.j. 2013)
             while (g := re.search(r'<div class="unit unit_none pro-gloss', fragment)):
                 fragment = fragment[:g.start()] + fragment[_koniec_div(fragment, g.start()):]
@@ -2592,6 +2617,9 @@ async def _odpowiedz_eu(info: dict, art: str, ustep: str | None, ref: str,
     zm = wersja["zmieniajace"]
     po = [c for c, d in zm if d and d <= dzis and (not skons or d > wersja["data"])]
     przyszle = [f"{c} (od {d:%d.%m.%Y})" for c, d in zm if d and d > dzis]
+    # CELLAR nie podaje czytelnej daty części aktów zmieniających (sprostowania, komunikaty, stare rozporządzenia i decyzje):
+    # nie wiemy, czy ten tekst je uwzględnia. Projekt Komisji (5…PC…) niczego jeszcze nie zmienił.
+    zm_bez_daty = [c for c, d in zm if not d and not re.match(r'5\d{4}PC', c)]
     if wersja["blad"]:
         aktualnosc = ("nieustalona — CELLAR nie odpowiedział na pytanie o wersje "
                       "skonsolidowane i akty zmieniające; to tekst pierwotny, mógł zostać zmieniony")
@@ -2600,6 +2628,12 @@ async def _odpowiedz_eu(info: dict, art: str, ustep: str | None, ref: str,
         aktualnosc = (f"nieustalona — {'po dacie tej wersji ' if skons else ''}weszły w życie "
                       f"akty zmieniające: {', '.join(po)}; sprawdź, czy dotyczą tego artykułu")
         akt_kod = f"nieustalona_{len(po)}_aktow_zmieniajacych_po_wersji"
+        if zm_bez_daty:
+            aktualnosc += f". Akty zmieniające bez daty wejścia w życie w CELLAR: {', '.join(zm_bez_daty)}"
+    elif zm_bez_daty:
+        aktualnosc = (f"nieustalona — CELLAR nie podaje daty wejścia w życie aktów zmieniających: "
+                      f"{', '.join(zm_bez_daty)}; sprawdź, czy ten tekst je uwzględnia i czy dotyczą tego artykułu")
+        akt_kod = "nieustalona_zmiany_bez_daty"
     else:
         aktualnosc = ("wg CELLAR " + (f"po dacie tej wersji ({wersja['data']:%d.%m.%Y}) "
                                       if skons else "")

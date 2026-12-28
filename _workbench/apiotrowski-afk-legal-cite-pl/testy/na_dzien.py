@@ -24,7 +24,8 @@ from legal_cite import na_dzien  # noqa: E402
 DZIS = __import__("datetime").date.today().isoformat()
 POTW = ("potwierdzone_brak_nowelizacji", "potwierdzone_identyczne_w_kolejnym_tj",
         "potwierdzone_kolejny_tj", "potwierdzone_brzmieniem_z_nowelizacji", "potwierdzone_brak_artykulu")
-USTAL = POTW + ("ustalone_z_tresci_nowelizacji", "ustalone_bez_zmian_z_tresci_nowelizacji")
+USTAL = POTW + ("ustalone_z_tresci_nowelizacji", "ustalone_bez_zmian_z_tresci_nowelizacji",
+                "ustalone_z_kolejnego_tj_i_nowelizacji")
 # (cytat, dzień, musi zawierać, nie może zawierać, dopuszczalne ustalenia; None = odmowa „❌”)
 PRZYPADKI = [
     ("art. 118 KC", "2018-07-08", ["lat dziesięć"], ["sześć lat"], POTW),
@@ -45,8 +46,8 @@ PRZYPADKI = [
     ("art. 385⁵ KC", "2023-06-30", ["działalnością gospodarczą"], [], ("nieustalone",) + USTAL[len(POTW):]),
     # masowy test (2026-11-10): wady HTML starszych t.j. — nagłówki, przypisy, „l”/„1” w numerze
     # to samo brzmienie w t.j. 2014 i 2016, ale nowelizacje po obu stronach dnia nieprzeczytane:
-    # A → B → A niewykluczone, więc „nieustalone” z oboma brzmieniami (przegląd Astry, 6.12.2026)
-    ("art. 15 KPC", "2015-05-25", ["stał się właściwy", "to samo brzmienie"], ["Rozdział 1"], ("nieustalone",)),
+    # A → B → A: potwierdzone tylko, gdy przeczytane nowelizacje po jednej stronie dnia nie zmieniają artykułu
+    ("art. 15 KPC", "2015-05-25", ["stał się właściwy"], ["Rozdział 1"], ("potwierdzone_identyczne_w_kolejnym_tj", "nieustalone")),
     ("art. 316 DU/1997/553", "2017-03-03", ["zniszczeniem przedmiotu"], ["WOJSKOWA"], POTW),
     ("art. 430 KC", "2021-01-01", ["powierzonej jej czynności"], ["1638"], POTW),
     ("art. 516 DU/2000/1037", "2015-01-01", ["sądu rejestrowego"], ["2001/24"], POTW),
@@ -91,7 +92,7 @@ PRZYPADKI = [
      ["tylko dla aktów polskich"], [None]),
     ("art. 118 KC", "2018-13-45", ["Nierozpoznana data"], [], None),
     # bez znanej odpowiedzi — sprawdzamy, że narzędzie nie udaje pewności
-    ("art. 385¹ § 1 KC", "2010-01-01", ["niedozwolone postanowienia"], [], USTAL + ("nieustalone",)),
+    ("art. 385¹ § 1 KC", "2010-01-01", ["niedozwolone postanowienia"], [], USTAL),
     ("art. 148 § 1 KK", DZIS, ["od lat 10"], [], USTAL + ("nieustalone",)),
     ("art. 70 § 1 O.p.", "2020-01-01", ["5 lat"], [], USTAL + ("nieustalone",)),
     ("art. 118 KC", "2028-12-01", ["sześć lat"], [], USTAL + ("nieustalone",)),
