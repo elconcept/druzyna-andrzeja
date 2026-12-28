@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "jurisdiction": "PL",
-  "generated_at": "2026-12-28T07:19:14Z",
+  "generated_at": "2026-12-28T22:55:22Z",
   "feeds": [
     {
       "name": "polskie-legaltech-otwarte",
@@ -56,11 +56,11 @@
         "value": 48,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 39.7,
+          "aktualność": 39.6,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 1,
+        "commit_age_days": 2,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -117,11 +117,11 @@
         "value": 42,
         "parts": {
           "popularność": 1.3,
-          "aktualność": 34.9,
+          "aktualność": 34.8,
           "społeczność": 5.9,
           "licencja": 0
         },
-        "commit_age_days": 35,
+        "commit_age_days": 36,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -235,11 +235,11 @@
         "value": 37,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 30.6,
+          "aktualność": 30.5,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 69,
+        "commit_age_days": 70,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -282,7 +282,7 @@
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 2036,
+        "commit_age_days": 2037,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -402,11 +402,11 @@
         "value": 44,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 34.9,
+          "aktualność": 34.8,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 35,
+        "commit_age_days": 36,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -448,7 +448,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 122,
+        "commit_age_days": 123,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -525,7 +525,7 @@
         "value": 0,
         "parts": {
           "popularność": 10.0,
-          "aktualność": 20.5,
+          "aktualność": 20.4,
           "społeczność": 3.7,
           "licencja": 0
         },
@@ -587,11 +587,11 @@
         "value": 36,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 24.9,
+          "aktualność": 24.8,
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 123,
+        "commit_age_days": 124,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -661,11 +661,11 @@
         "value": 57,
         "parts": {
           "popularność": 8.9,
-          "aktualność": 39.2,
+          "aktualność": 39.1,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 5,
+        "commit_age_days": 6,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -686,7 +686,7 @@
       "source_line": 132,
       "approved": false,
       "metrics": {
-        "stars": 207,
+        "stars": 208,
         "forks": 24,
         "open_prs": 0,
         "last_commit": "2026-12-24T22:52:47Z",
@@ -716,11 +716,11 @@
         "value": 74,
         "parts": {
           "popularność": 25.4,
-          "aktualność": 39.5,
+          "aktualność": 39.4,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 3,
+        "commit_age_days": 4,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -766,11 +766,11 @@
         "value": 63,
         "parts": {
           "popularność": 15.2,
-          "aktualność": 39.2,
+          "aktualność": 39.1,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 4,
+        "commit_age_days": 5,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -811,14 +811,14 @@
         "contributors": 1
       },
       "health": {
-        "value": 49,
+        "value": 48,
         "parts": {
           "popularność": 1.3,
-          "aktualność": 38.6,
+          "aktualność": 38.5,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 9,
+        "commit_age_days": 10,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -843,8 +843,8 @@
         "stars": 11,
         "forks": 8,
         "open_prs": 0,
-        "last_commit": "2026-12-27T17:55:16Z",
-        "last_commit_sha": "ef6c83e0c927ee5e8c85c1444489dfd770b6d399",
+        "last_commit": "2026-12-28T20:57:41Z",
+        "last_commit_sha": "fd81ef1b63987226380306f54c89a0d6109ffc39",
         "archived": false,
         "language": "Python",
         "github_topics": [
@@ -870,7 +870,7 @@
         "value": 66,
         "parts": {
           "popularność": 13.1,
-          "aktualność": 39.9,
+          "aktualność": 40.0,
           "społeczność": 7.5,
           "licencja": 5
         },
@@ -919,11 +919,11 @@
         "value": 45,
         "parts": {
           "popularność": 4.0,
-          "aktualność": 32.6,
+          "aktualność": 32.5,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 53,
+        "commit_age_days": 54,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -961,11 +961,11 @@
         "value": 39,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 30.7,
+          "aktualność": 30.6,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 68,
+        "commit_age_days": 69,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1023,11 +1023,11 @@
         "value": 19,
         "parts": {
           "popularność": 4.0,
-          "aktualność": 11.0,
+          "aktualność": 10.9,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 336,
+        "commit_age_days": 337,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1062,14 +1062,14 @@
         "contributors": 1
       },
       "health": {
-        "value": 48,
+        "value": 47,
         "parts": {
           "popularność": 4.0,
-          "aktualność": 34.8,
+          "aktualność": 34.7,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 36,
+        "commit_age_days": 37,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1158,11 +1158,11 @@
         "value": 40,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 32.5,
+          "aktualność": 32.4,
           "społeczność": 0.0,
           "licencja": 5
         },
-        "commit_age_days": 53,
+        "commit_age_days": 54,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1214,7 +1214,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 74,
+        "commit_age_days": 75,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1261,11 +1261,11 @@
         "value": 38,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 29.7,
+          "aktualność": 29.6,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 77,
+        "commit_age_days": 78,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1317,7 +1317,7 @@
           "społeczność": 0.0,
           "licencja": 0
         },
-        "commit_age_days": 193,
+        "commit_age_days": 194,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1369,7 +1369,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 197,
+        "commit_age_days": 198,
         "method": "repo-health-v1",
         "archived_penalty": true
       }
@@ -1425,11 +1425,11 @@
         "value": 43,
         "parts": {
           "popularność": 1.3,
-          "aktualność": 33.3,
+          "aktualność": 33.2,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 47,
+        "commit_age_days": 48,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1496,11 +1496,11 @@
         "value": 48,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 37.0,
+          "aktualność": 36.9,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 20,
+        "commit_age_days": 21,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1600,7 +1600,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 643,
+        "commit_age_days": 644,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1625,8 +1625,8 @@
         "stars": 0,
         "forks": 0,
         "open_prs": 0,
-        "last_commit": "2026-12-27T09:35:50Z",
-        "last_commit_sha": "9c48adc1c3b7b239e19dfb08727441633b5d71db",
+        "last_commit": "2026-12-28T10:32:01Z",
+        "last_commit_sha": "581018f4ea6c821168f7ba644aa0adbbbd4bb42f",
         "archived": false,
         "language": "Python",
         "github_topics": [],
@@ -1670,8 +1670,8 @@
         "open_issues": 0,
         "license": "MIT",
         "default_branch": "main",
-        "last_commit": "2026-12-20T12:03:41Z",
-        "last_commit_sha": "014bdbca8bc8721fe82629d14320336260bd16ce",
+        "last_commit": "2026-12-28T22:03:57Z",
+        "last_commit_sha": "ef576d3a1e2e1ef3314d41ff2e6559af19a58e77",
         "archived": false,
         "language": "Python",
         "github_topics": [
@@ -1691,14 +1691,14 @@
         "contributors": 8
       },
       "health": {
-        "value": 74,
+        "value": 75,
         "parts": {
           "popularność": 18.4,
-          "aktualność": 38.8,
+          "aktualność": 40.0,
           "społeczność": 11.8,
           "licencja": 5
         },
-        "commit_age_days": 7,
+        "commit_age_days": 0,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1755,11 +1755,11 @@
         "value": 24,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 20.8,
+          "aktualność": 20.7,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 170,
+        "commit_age_days": 171,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1858,7 +1858,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 263,
+        "commit_age_days": 264,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1900,7 +1900,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 208,
+        "commit_age_days": 209,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -1976,11 +1976,11 @@
         "value": 36,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 32.6,
+          "aktualność": 32.5,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 52,
+        "commit_age_days": 53,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2023,7 +2023,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 145,
+        "commit_age_days": 146,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2061,11 +2061,11 @@
         "value": 43,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 39.4,
+          "aktualność": 39.3,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 3,
+        "commit_age_days": 4,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2103,7 +2103,7 @@
         "value": 25,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 18.5,
+          "aktualność": 18.4,
           "społeczność": 3.7,
           "licencja": 0
         },
@@ -2204,7 +2204,7 @@
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 301,
+        "commit_age_days": 302,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2324,11 +2324,11 @@
         "value": 49,
         "parts": {
           "popularność": 9.1,
-          "aktualność": 31.2,
+          "aktualność": 31.1,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 64,
+        "commit_age_days": 65,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2420,10 +2420,10 @@
         "default_branch": "main"
       },
       "health": {
-        "value": 49,
+        "value": 48,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 35.6,
+          "aktualność": 35.5,
           "społeczność": 10.5,
           "licencja": 0
         },
@@ -2485,11 +2485,11 @@
         "value": 44,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 35.1,
+          "aktualność": 35.0,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 33,
+        "commit_age_days": 34,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2544,7 +2544,7 @@
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 231,
+        "commit_age_days": 232,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2600,11 +2600,11 @@
         "value": 51,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 38.9,
+          "aktualność": 38.8,
           "społeczność": 7.5,
           "licencja": 5
         },
-        "commit_age_days": 7,
+        "commit_age_days": 8,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2680,11 +2680,11 @@
         "value": 45,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 33.5,
+          "aktualność": 33.4,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 46,
+        "commit_age_days": 47,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2761,11 +2761,11 @@
         "value": 41,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 37.0,
+          "aktualność": 36.9,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 20,
+        "commit_age_days": 21,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2800,14 +2800,14 @@
         "default_branch": "main"
       },
       "health": {
-        "value": 47,
+        "value": 46,
         "parts": {
           "popularność": 8.0,
-          "aktualność": 29.9,
+          "aktualność": 29.8,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 75,
+        "commit_age_days": 76,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -2977,7 +2977,7 @@
           "społeczność": 0.0,
           "licencja": 5
         },
-        "commit_age_days": 34,
+        "commit_age_days": 35,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3121,11 +3121,11 @@
         "value": 50,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 39.5,
+          "aktualność": 39.4,
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 3,
+        "commit_age_days": 4,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3167,7 +3167,7 @@
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 195,
+        "commit_age_days": 196,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3192,8 +3192,8 @@
         "stars": 26,
         "forks": 10,
         "open_prs": 0,
-        "last_commit": "2026-12-27T23:32:07Z",
-        "last_commit_sha": "515a8a0718a81cf56d69ea5aab602680f6b9ba74",
+        "last_commit": "2026-12-28T12:34:43Z",
+        "last_commit_sha": "caccb73a816970164cebdfb485a388dd7f99436d",
         "archived": false,
         "language": "Python",
         "github_topics": [
@@ -3219,7 +3219,7 @@
         "value": 71,
         "parts": {
           "popularność": 16.4,
-          "aktualność": 40.0,
+          "aktualność": 39.9,
           "społeczność": 9.6,
           "licencja": 5
         },
@@ -3272,7 +3272,7 @@
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 244,
+        "commit_age_days": 245,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3311,7 +3311,7 @@
         "value": 41,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 37.6,
+          "aktualność": 37.5,
           "społeczność": 3.7,
           "licencja": 0
         },
@@ -3362,22 +3362,22 @@
         "open_issues": 0,
         "license": "NOASSERTION",
         "default_branch": "main",
-        "last_commit": "2026-12-16T12:13:16Z",
-        "last_commit_sha": "8ed3be75efc542128930b0d85952d9faf6bd5bfa",
+        "last_commit": "2026-12-28T12:16:05Z",
+        "last_commit_sha": "ba104e51880fd2277d80079b4151401cda5040b5",
         "archived": false,
         "language": null,
         "github_topics": [],
         "contributors": 0
       },
       "health": {
-        "value": 38,
+        "value": 40,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 38.2,
+          "aktualność": 39.9,
           "społeczność": 0.0,
           "licencja": 0
         },
-        "commit_age_days": 11,
+        "commit_age_days": 0,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3504,11 +3504,11 @@
         "value": 43,
         "parts": {
           "popularność": 1.3,
-          "aktualność": 33.4,
+          "aktualność": 33.3,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 46,
+        "commit_age_days": 47,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3596,7 +3596,7 @@
           "społeczność": 5.9,
           "licencja": 0
         },
-        "commit_age_days": 199,
+        "commit_age_days": 200,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3666,11 +3666,11 @@
         "value": 41,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 37.4,
+          "aktualność": 37.3,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 17,
+        "commit_age_days": 18,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3770,8 +3770,8 @@
         "stars": 0,
         "forks": 0,
         "open_prs": 0,
-        "last_commit": "2026-12-21T10:38:07Z",
-        "last_commit_sha": "fb2cd53500fe143c78f14b81d3bc4f38992a3b90",
+        "last_commit": "2026-12-28T11:10:08Z",
+        "last_commit_sha": "3d55f7ccd63dc63797985f8c5968037d3b93389b",
         "archived": false,
         "language": "Python",
         "github_topics": [],
@@ -3781,14 +3781,14 @@
         "default_branch": "main"
       },
       "health": {
-        "value": 45,
+        "value": 46,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 39.0,
+          "aktualność": 39.9,
           "społeczność": 5.9,
           "licencja": 0
         },
-        "commit_age_days": 6,
+        "commit_age_days": 0,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3850,7 +3850,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 4090,
+        "commit_age_days": 4091,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -3907,7 +3907,7 @@
         "value": 13,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 9.1,
+          "aktualność": 9.0,
           "społeczność": 3.7,
           "licencja": 0
         },
@@ -3955,11 +3955,11 @@
         "value": 33,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 29.7,
+          "aktualność": 29.6,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 77,
+        "commit_age_days": 78,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4002,14 +4002,14 @@
         "default_branch": "main"
       },
       "health": {
-        "value": 31,
+        "value": 30,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 26.9,
+          "aktualność": 26.8,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 103,
+        "commit_age_days": 104,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4111,7 +4111,7 @@
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 187,
+        "commit_age_days": 188,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4263,11 +4263,11 @@
         "value": 43,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 34.0,
+          "aktualność": 33.9,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 42,
+        "commit_age_days": 43,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4508,11 +4508,11 @@
         "value": 40,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 31.2,
+          "aktualność": 31.1,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 64,
+        "commit_age_days": 65,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4634,11 +4634,11 @@
         "value": 50,
         "parts": {
           "popularność": 10.3,
-          "aktualność": 39.8,
+          "aktualność": 39.7,
           "społeczność": 0.0,
           "licencja": 0
         },
-        "commit_age_days": 1,
+        "commit_age_days": 2,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4783,7 +4783,7 @@
         "language": "Python",
         "github_topics": [],
         "contributors": 1,
-        "open_issues": 3,
+        "open_issues": 4,
         "license": "MIT",
         "default_branch": "main"
       },
@@ -4791,11 +4791,11 @@
         "value": 52,
         "parts": {
           "popularność": 5.0,
-          "aktualność": 38.6,
+          "aktualność": 38.5,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 9,
+        "commit_age_days": 10,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4853,11 +4853,11 @@
         "value": 20,
         "parts": {
           "popularność": 1.3,
-          "aktualność": 14.6,
+          "aktualność": 14.5,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 262,
+        "commit_age_days": 263,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4895,11 +4895,11 @@
         "value": 39,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 31.0,
+          "aktualność": 30.9,
           "społeczność": 5.9,
           "licencja": 0
         },
-        "commit_age_days": 66,
+        "commit_age_days": 67,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -4956,7 +4956,7 @@
         "value": 44,
         "parts": {
           "popularność": 1.3,
-          "aktualność": 33.6,
+          "aktualność": 33.5,
           "społeczność": 3.7,
           "licencja": 5
         },
@@ -5009,11 +5009,11 @@
         "value": 32,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 28.8,
+          "aktualność": 28.7,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 85,
+        "commit_age_days": 86,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5083,11 +5083,11 @@
         "value": 69,
         "parts": {
           "popularność": 15.3,
-          "aktualność": 39.2,
+          "aktualność": 39.1,
           "społeczność": 9.6,
           "licencja": 5
         },
-        "commit_age_days": 5,
+        "commit_age_days": 6,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5109,7 +5109,7 @@
       "source_line": 65,
       "approved": false,
       "metrics": {
-        "stars": 41,
+        "stars": 45,
         "forks": 5,
         "open_prs": 0,
         "open_issues": 0,
@@ -5129,14 +5129,14 @@
         "contributors": 1
       },
       "health": {
-        "value": 58,
+        "value": 59,
         "parts": {
-          "popularność": 16.9,
+          "popularność": 17.2,
           "aktualność": 37.8,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 14,
+        "commit_age_days": 15,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5174,11 +5174,11 @@
         "value": 42,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 38.5,
+          "aktualność": 38.4,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 9,
+        "commit_age_days": 10,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5217,11 +5217,11 @@
         "value": 35,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 31.3,
+          "aktualność": 31.2,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 63,
+        "commit_age_days": 64,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5329,11 +5329,11 @@
         "value": 47,
         "parts": {
           "popularność": 4.0,
-          "aktualność": 32.3,
+          "aktualność": 32.2,
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 55,
+        "commit_age_days": 56,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5355,7 +5355,7 @@
       "source_line": 64,
       "approved": false,
       "metrics": {
-        "stars": 21,
+        "stars": 22,
         "forks": 5,
         "open_prs": 0,
         "open_issues": 2,
@@ -5384,12 +5384,12 @@
       "health": {
         "value": 65,
         "parts": {
-          "popularność": 14.6,
-          "aktualność": 39.3,
+          "popularność": 14.7,
+          "aktualność": 39.2,
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 4,
+        "commit_age_days": 5,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5410,7 +5410,7 @@
       "source_line": 127,
       "approved": false,
       "metrics": {
-        "stars": 380,
+        "stars": 381,
         "forks": 67,
         "open_prs": 0,
         "last_commit": "2026-12-27T20:13:34Z",
@@ -5432,7 +5432,7 @@
           "prawna"
         ],
         "contributors": 4,
-        "open_issues": 4,
+        "open_issues": 5,
         "license": "GPL-3.0",
         "default_branch": "main"
       },
@@ -5440,11 +5440,11 @@
         "value": 83,
         "parts": {
           "popularność": 29.5,
-          "aktualność": 39.9,
+          "aktualność": 39.8,
           "społeczność": 8.7,
           "licencja": 5
         },
-        "commit_age_days": 0,
+        "commit_age_days": 1,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5490,7 +5490,7 @@
         "value": 51,
         "parts": {
           "popularność": 5.3,
-          "aktualność": 31.1,
+          "aktualność": 31.0,
           "społeczność": 9.6,
           "licencja": 5
         },
@@ -5600,7 +5600,7 @@
           "społeczność": 7.5,
           "licencja": 0
         },
-        "commit_age_days": 627,
+        "commit_age_days": 628,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5647,14 +5647,14 @@
         "default_branch": "main"
       },
       "health": {
-        "value": 43,
+        "value": 42,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 36.4,
+          "aktualność": 36.3,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 24,
+        "commit_age_days": 25,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5698,11 +5698,11 @@
         "value": 47,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 38.3,
+          "aktualność": 38.2,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 11,
+        "commit_age_days": 12,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5757,14 +5757,14 @@
         "default_branch": "main"
       },
       "health": {
-        "value": 47,
+        "value": 46,
         "parts": {
           "popularność": 14.7,
-          "aktualność": 21.0,
+          "aktualność": 20.9,
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 167,
+        "commit_age_days": 168,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5802,11 +5802,11 @@
         "value": 42,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 31.4,
+          "aktualność": 31.3,
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 62,
+        "commit_age_days": 63,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5855,11 +5855,11 @@
         "value": 69,
         "parts": {
           "popularność": 15.7,
-          "aktualność": 39.7,
+          "aktualność": 39.6,
           "społeczność": 8.7,
           "licencja": 5
         },
-        "commit_age_days": 1,
+        "commit_age_days": 2,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -5909,7 +5909,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 114,
+        "commit_age_days": 115,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6028,7 +6028,7 @@
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 382,
+        "commit_age_days": 383,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6086,7 +6086,7 @@
         "value": 46,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 37.4,
+          "aktualność": 37.3,
           "społeczność": 3.7,
           "licencja": 5
         },
@@ -6193,7 +6193,7 @@
         "value": 47,
         "parts": {
           "popularność": 4.0,
-          "aktualność": 34.1,
+          "aktualność": 34.0,
           "społeczność": 3.7,
           "licencja": 5
         },
@@ -6240,7 +6240,7 @@
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 134,
+        "commit_age_days": 135,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6326,11 +6326,11 @@
         "value": 44,
         "parts": {
           "popularność": 4.6,
-          "aktualność": 30.6,
+          "aktualność": 30.5,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 69,
+        "commit_age_days": 70,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6366,14 +6366,14 @@
         "default_branch": "main"
       },
       "health": {
-        "value": 35,
+        "value": 34,
         "parts": {
           "popularność": 9.1,
-          "aktualność": 20.5,
+          "aktualność": 20.4,
           "społeczność": 0.0,
           "licencja": 5
         },
-        "commit_age_days": 173,
+        "commit_age_days": 174,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6448,11 +6448,11 @@
         "value": 23,
         "parts": {
           "popularność": 6.3,
-          "aktualność": 11.0,
+          "aktualność": 10.9,
           "społeczność": 5.9,
           "licencja": 0
         },
-        "commit_age_days": 336,
+        "commit_age_days": 337,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6501,10 +6501,10 @@
         "contributors": 1
       },
       "health": {
-        "value": 44,
+        "value": 43,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 39.8,
+          "aktualność": 39.7,
           "społeczność": 3.7,
           "licencja": 0
         },
@@ -6547,11 +6547,11 @@
         "value": 53,
         "parts": {
           "popularność": 5.8,
-          "aktualność": 36.5,
+          "aktualność": 36.4,
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 23,
+        "commit_age_days": 24,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6747,11 +6747,11 @@
         "value": 48,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 39.6,
+          "aktualność": 39.5,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 2,
+        "commit_age_days": 3,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6790,11 +6790,11 @@
         "value": 47,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 36.2,
+          "aktualność": 36.1,
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 25,
+        "commit_age_days": 26,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6840,11 +6840,11 @@
         "value": 54,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 37.9,
+          "aktualność": 37.8,
           "społeczność": 8.7,
           "licencja": 5
         },
-        "commit_age_days": 13,
+        "commit_age_days": 14,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6882,11 +6882,11 @@
         "value": 41,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 29.8,
+          "aktualność": 29.7,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 76,
+        "commit_age_days": 77,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6938,11 +6938,11 @@
         "value": 59,
         "parts": {
           "popularność": 18.7,
-          "aktualność": 28.0,
+          "aktualność": 27.9,
           "społeczność": 7.5,
           "licencja": 5
         },
-        "commit_age_days": 92,
+        "commit_age_days": 93,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -6966,8 +6966,8 @@
         "stars": 2,
         "forks": 0,
         "open_prs": 0,
-        "last_commit": "2026-12-28T03:25:46Z",
-        "last_commit_sha": "162daab1dcca47f86ddb4bf35dc8b6f2be885418",
+        "last_commit": "2026-12-28T21:25:30Z",
+        "last_commit_sha": "06f741ac79740899115026302c164b5a784f8cbf",
         "archived": false,
         "language": "Python",
         "github_topics": [],
@@ -7086,11 +7086,11 @@
         "value": 40,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 36.8,
+          "aktualność": 36.7,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 21,
+        "commit_age_days": 22,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -7253,7 +7253,7 @@
         "value": 66,
         "parts": {
           "popularność": 15.2,
-          "aktualność": 37.9,
+          "aktualność": 37.8,
           "społeczność": 7.5,
           "licencja": 5
         },
@@ -7342,11 +7342,11 @@
         "value": 56,
         "parts": {
           "popularność": 5.3,
-          "aktualność": 38.4,
+          "aktualność": 38.3,
           "społeczność": 7.5,
           "licencja": 5
         },
-        "commit_age_days": 10,
+        "commit_age_days": 11,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -7385,7 +7385,7 @@
         "value": 54,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 38.2,
+          "aktualność": 38.1,
           "społeczność": 8.7,
           "licencja": 5
         },
@@ -7537,7 +7537,7 @@
           "społeczność": 5.9,
           "licencja": 5
         },
-        "commit_age_days": 112,
+        "commit_age_days": 113,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -7746,11 +7746,11 @@
         "value": 44,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 37.0,
+          "aktualność": 36.9,
           "społeczność": 0.0,
           "licencja": 5
         },
-        "commit_age_days": 20,
+        "commit_age_days": 21,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -7793,23 +7793,23 @@
       "metrics": {
         "stars": 3,
         "forks": 3,
-        "open_prs": 1,
-        "last_commit": "2026-12-27T16:47:56Z",
-        "last_commit_sha": "ed878f8bf33463d04b5d2b0d4392f1995a6f3f8d",
+        "open_prs": 0,
+        "last_commit": "2026-12-28T20:33:23Z",
+        "last_commit_sha": "03422e840af42b66a15ce0cc0dabe82c2a83a334",
         "archived": false,
         "language": "Python",
         "github_topics": [],
-        "contributors": 5,
+        "contributors": 6,
         "open_issues": 0,
         "license": "GPL-3.0",
         "default_branch": "main"
       },
       "health": {
-        "value": 62,
+        "value": 63,
         "parts": {
           "popularność": 7.6,
-          "aktualność": 39.9,
-          "społeczność": 9.6,
+          "aktualność": 40.0,
+          "społeczność": 10.5,
           "licencja": 5
         },
         "commit_age_days": 0,
@@ -7850,11 +7850,11 @@
         "value": 51,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 38.7,
+          "aktualność": 38.6,
           "społeczność": 7.5,
           "licencja": 5
         },
-        "commit_age_days": 8,
+        "commit_age_days": 9,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -7892,11 +7892,11 @@
         "value": 52,
         "parts": {
           "popularność": 6.5,
-          "aktualność": 37.7,
+          "aktualność": 37.6,
           "społeczność": 7.5,
           "licencja": 0
         },
-        "commit_age_days": 15,
+        "commit_age_days": 16,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -7957,7 +7957,7 @@
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 121,
+        "commit_age_days": 122,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -8078,11 +8078,11 @@
         "value": 29,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 29.3,
+          "aktualność": 29.2,
           "społeczność": 0.0,
           "licencja": 0
         },
-        "commit_age_days": 80,
+        "commit_age_days": 81,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -8177,11 +8177,11 @@
         "value": 40,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 31.8,
+          "aktualność": 31.7,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 59,
+        "commit_age_days": 60,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -8340,11 +8340,11 @@
         "value": 49,
         "parts": {
           "popularność": 1.3,
-          "aktualność": 38.7,
+          "aktualność": 38.6,
           "społeczność": 3.7,
           "licencja": 5
         },
-        "commit_age_days": 8,
+        "commit_age_days": 9,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -8391,14 +8391,14 @@
         "default_branch": "main"
       },
       "health": {
-        "value": 46,
+        "value": 45,
         "parts": {
           "popularność": 2.5,
-          "aktualność": 39.3,
+          "aktualność": 39.2,
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 4,
+        "commit_age_days": 5,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -8449,11 +8449,11 @@
         "value": 43,
         "parts": {
           "popularność": 0.0,
-          "aktualność": 37.2,
+          "aktualność": 37.1,
           "społeczność": 5.9,
           "licencja": 0
         },
-        "commit_age_days": 18,
+        "commit_age_days": 19,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
@@ -8515,7 +8515,7 @@
           "społeczność": 3.7,
           "licencja": 0
         },
-        "commit_age_days": 1055,
+        "commit_age_days": 1056,
         "method": "repo-health-v1",
         "archived_penalty": false
       }
