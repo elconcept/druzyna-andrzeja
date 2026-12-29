@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "33d33aeea2be36d364cc96ea966f9515b8cd5ce7",
+  "revision": "fd81ef1b63987226380306f54c89a0d6109ffc39",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -33,7 +33,7 @@
     "legal_cite/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "b5327070b5b442358503271683422915cda6045876cb57ac9a2a7f99c61267bc"
+      "sha256": "a93958bbf4a398a4389877ee3f5cc8b7b126dac09e10f3324e3f6f6d3d911622"
     },
     "legal_cite/pdf_tj.py": {
       "executable": false,
@@ -120,6 +120,11 @@
       "kind": "file",
       "sha256": "5418775a003ca2acd182a787bbeedbe82ae90b41319802d9caf0a2d3cc3a8783"
     },
+    "testy/indeksy_pdf.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "6e2222f0ef086bdac81da8a64bcacb1d354590b70bd1c084d376055ae9670348"
+    },
     "testy/issue_15.py": {
       "executable": false,
       "kind": "file",
@@ -158,7 +163,7 @@
     "testy/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "66c58c57f029f6057637cd27fdca34a74c4a0e728434ccb2acefd087881538e9"
+      "sha256": "57dca4bf2e1e6cd736d76977128ea7852ecedd8cefc9dfbfa8d8398261de62ce"
     },
     "testy/na_dzien_brak_artykulu.py": {
       "executable": false,
@@ -168,7 +173,7 @@
     "testy/na_dzien_kolejny_tj.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "b7bc3bc87a40cf4678bc65643118cc76b350c6d4ddb47ff0133de89c48123517"
+      "sha256": "896d400c80ef7275b781c61f41d45832f099836b94759d963503d89ce89cbbc4"
     },
     "testy/na_dzien_nowelizacje.py": {
       "executable": false,

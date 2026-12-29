@@ -586,7 +586,7 @@ def przepisy_zmieniajace(segment: str, art: str) -> list[str]:
 
 async def _tekst_nowelizacji(c: httpx.AsyncClient, ident: str) -> str | None:
     """Treść nowelizacji: HTML, a gdy API daje tylko PDF (Dz.U. od 2025 r.) —
-    warstwa tekstowa PDF przez pdftotext."""
+    warstwa tekstowa PDF przez pdftotext, z indeksami górnymi z układu strony (`_warstwa_z_indeksami`)."""
     m = await _meta(c, ident)
     if m.get("textHTML"):
         r = await c.get(f"{BASE}/{ident}/text.html")
@@ -601,7 +601,104 @@ async def _tekst_nowelizacji(c: httpx.AsyncClient, ident: str) -> str | None:
         if r.status_code != 200 or not r.content.startswith(b"%PDF"):
             return None
         pdf.write_bytes(r.content)
-    return await asyncio.to_thread(pdf_tj._warstwa, pdf, pdf.with_suffix(".txt"))
+    return await asyncio.to_thread(_warstwa_z_indeksami, pdf)
+
+
+_FRAGMENT_XML = re.compile(r'<text top="(-?\d+)" left="(-?\d+)" width="(-?\d+)" height="(-?\d+)" font="\d+">(.*?)</text>', re.S)
+_MAKS_ODSTEP = 3    # px między numerem a indeksem w układzie pdftohtml
+
+
+def _warstwa_z_indeksami(pdf) -> str | None:
+    """Warstwa tekstowa PDF z indeksami górnymi. pdftotext skleja „art. 22¹” w „art. 221”, czyli w numer innego
+    artykułu (Dz.U. 2025 poz. 807, art. 22¹ k.p.); wielkość czcionki podaje pdftohtml z tego samego pakietu."""
+    from legal_cite import pdf_tj
+    tekst = pdf_tj._warstwa(pdf, pdf.with_suffix(".txt"))
+    if tekst is None:
+        return None
+    try:
+        xml = subprocess.run(["pdftohtml", "-xml", "-i", "-stdout", "-enc", "UTF-8", str(pdf)], check=True, timeout=120,
+                             capture_output=True).stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.SubprocessError) as e:
+        logger.warning("indeksy pdf %s blad=%s", pdf.name, type(e).__name__)
+        return None         # bez indeksów „nie wymienia art. 22¹” byłoby zgadywaniem: lepiej „treści nie sprawdzono”
+    return _wstaw_indeksy(tekst, xml)
+
+
+def _wstaw_indeksy(tekst: str, xml: str) -> str | None:
+    """„221” → „22¹” tam, gdzie w układzie strony „1” jest mniejsze i stoi tuż za „22”. Gdy ten sam ciąg jest w
+    dokumencie także zwykłym numerem, rozstrzyga otoczenie (najbliższe litery i cyfry). None, gdy układu nie ma albo
+    numeru artykułu nie da się rozstrzygnąć: „nie wymienia” byłoby wtedy zgadywaniem."""
+    fragmenty = [(*map(int, m.groups()[:4]), _html.unescape(re.sub(r'<[^>]+>', '', m.group(5))))
+                 for m in _FRAGMENT_XML.finditer(xml)]
+    if not fragmenty:
+        return None
+    czesci: list[str] = []
+    zlepki: set[str] = set()
+    k = 0
+    while k < len(fragmenty):
+        gora, lewa, szer, wys, t = fragmenty[k]
+        poprz = fragmenty[k - 1] if k else None
+        obok = bool(poprz) and abs(lewa - poprz[1] - poprz[2]) <= _MAKS_ODSTEP and abs(gora - poprz[0]) < max(poprz[3], wys)
+        czesci.append(("" if obok else "\n") + t)
+        k += 1
+        # ciąg małych, podniesionych fragmentów tuż za numerem: indeks bywa rozbity („3” i „c” w osobnych czcionkach)
+        baza = re.search(r'(?<![\w.,])\d+[a-z]{0,3}$', t)
+        prawa, n, maly, wys_ind = lewa + szer, k, "", 0
+        while baza and n < len(fragmenty):
+            g2, l2, s2, w2, t2 = fragmenty[n]
+            if not (w2 < 0.8 * wys and abs(l2 - prawa) <= _MAKS_ODSTEP and gora - 0.4 * wys <= g2 <= gora + 0.3 * wys):
+                break
+            # za indeksem mała kropka, odstęp albo zwykły tekst o niższym wierszu niż numer („Art. 18³ᶜᵃ.”, „art. 22² w”)
+            if maly and (maly[-1].isspace() or w2 > 1.2 * wys_ind or not re.match(r'[\w)]', t2)):
+                break
+            wys_ind = wys_ind if maly else w2
+            maly, prawa, n = maly + t2, l2 + s2, n + 1
+        indeks = maly.strip()
+        # „1)” podniesione w całości to odsyłacz przypisu, także gdy nawias jest osobnym fragmentem
+        if indeks and re.fullmatch(r'\d{0,3}[a-z]{0,3}', indeks) and not any(x.isascii() for x in indeks.translate(_NA_INDEKS)):
+            czesci.append(maly.translate(_NA_INDEKS))
+            zlepki.add(baza.group() + indeks)
+            k = n
+    uklad = "".join(czesci)
+    for zlepek in sorted(zlepki, key=len, reverse=True):
+        # wszystkie podziały zlepka na numer i indeks obok zapisu zwykłego: „221”, „22¹”, „2²¹”
+        formy = [zlepek] + [zlepek[:i] + zlepek[i:].translate(_NA_INDEKS) for i in range(1, len(zlepek))]
+        granice = rf'(?<![\w{_SUP}])(?:{{}})(?![\w{_SUP}])'
+        wzor = re.compile(granice.format("|".join(map(re.escape, formy))))
+        zwykly = re.compile(granice.format(re.escape(zlepek)))
+        wystapienia = list(wzor.finditer(uklad))
+        znane = {m.group() for m in wystapienia}
+        if len(znane) == 1:
+            tekst = zwykly.sub(znane.pop(), tekst)
+            continue
+        otoczenia: dict[tuple[str, str], set[str]] = {}
+        for m in wystapienia:
+            for klucz in _otoczenie(uklad, m):
+                otoczenia.setdefault(klucz, set()).add(m.group())
+        kawalki, koniec = [], 0
+        for m in zwykly.finditer(tekst):
+            obie, lewo, prawo = (otoczenia.get(o, set()) for o in _otoczenie(tekst, m))
+            # pełne otoczenie; inaczej jedna strona, o ile druga jej nie przeczy
+            mozliwe = obie or (lewo & prawo if lewo and prawo else lewo or prawo)
+            if len(mozliwe) == 1:
+                kawalki += [tekst[koniec:m.start()], next(iter(mozliwe))]
+                koniec = m.end()
+            elif _PO_ARTYKULE.search(tekst[max(0, m.start() - 80):m.start()]):
+                return None
+        tekst = "".join(kawalki) + tekst[koniec:]
+    return tekst
+
+
+# numer stoi po „art.”, także dalej w wyliczeniu albo zakresie („art. 5, 12a i …”)
+_PO_ARTYKULE = re.compile(rf'(?i)\bart\.\s*(?:\d+[a-z]*[{"¹²³⁴⁵⁶⁷⁸⁹⁰ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ"}]*\s*(?:,|–|-|\bi\b|\boraz\b|\blub\b|\balbo\b)\s*)*$')
+
+
+def _otoczenie(tekst: str, m: re.Match) -> list[tuple[str, str]]:
+    """Klucze otoczenia numeru: litery i cyfry przed nim i za nim, bez odstępów, łamania wierszy i indeksów."""
+    def gole(t: str) -> str:
+        return re.sub(r'[\W_]+', '', t.translate(_SUP_NA_ZWYKLE)).lower()
+    przed, za = gole(tekst[max(0, m.start() - 60):m.start()])[-14:], gole(tekst[m.end():m.end() + 60])[:14]
+    return [(przed, za), (przed, "|"), ("|", za)]
 
 
 _RE_POLA_NOWEL = re.compile(r'nowelizacje_po_tj=([^;\s]+); nowelizacje_oczekujace=([^;\s]+)')
@@ -989,6 +1086,90 @@ async def _akt_ue_na_dzien(act: str, dzien: _dt.date) -> dict | str | None:
     return await core._akt_ue_z_cytatu(act, dzien)
 
 
+_ZDANIE_WEJSCIA = re.compile(r'(?:\bArt\.\s*\d+[a-z]*\.\s*(?:1\.\s*)?)?\b(?:Ustawa|Kodeks|Przepisy ustawy|Rozporządzenie|Zarządzenie|Uchwała)\b'
+                             r'[^.;„”]{0,80}?\bwchodz\w+ w życie')
+# koniec zdania: kropka przed nowym zdaniem, przypisem „1) Niniejsza…” albo końcem tekstu, ale nie „Dz. U.” ani „r. o”
+_KONIEC_ZDANIA = re.compile(r'(?<!\bDz)(?<!\bU)(?<!\bz)\.(?=\s*$|\s+(?:[A-ZŁŚŻ]|\d+\)\s+[A-ZŁŚŻ]))')
+_MAKS_CYTAT = 1200
+
+
+# wyjątek z samych oznaczeń przepisów i terminów; „w zakresie…”, „od art. 3 do art. 8”, „rozdziału 2” wymagają lektury
+_ZWYKLY_WYJATEK = re.compile(
+    r'(?i)(?:\s+|[,;:.–-]|\d+[a-z]{0,3}(?![\w])\)?|[⁰¹²³⁴⁵⁶⁷⁸⁹]+|z wyjątkiem|przepis(?:u|ów)(?=\s+art\.)|art\.|ust\.|pkt|lit\.|§|tiret|zdani[ea]|[a-z](?![\w])'
+    r'|oraz|a także|któr[yae]|wchodz\w+ w życie|z dniem|z upływem|po upływie|pierwszego dnia|(?:od|do) dnia|ogłoszenia(?: ustawy)?|następując\w+ po (?:dniu|upływie)'
+    r'|uzyskania przez Rzeczpospolitą Polską członkostwa w Unii Europejskiej|dwóch|trzech|czterech|pięciu|sześciu|dziewięciu|dwunastu'
+    r'|dni|tygodni|miesi[ąę]c\w*|roku|lat|r\.|stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)*')
+
+
+def _przepis_koncowy(tekst: str) -> dict | None:
+    """Zdanie o wejściu aktu w życie (ostatnie w akcie), razem z wyjątkami; None, gdy go nie rozpoznano.
+    `terminy`: część zdania po „wchodzi w życie”; `pelny`: zdanie składa się z samych oznaczeń przepisów i terminów,
+    a w akcie nie ma innego „wchodzi w życie”; `wsteczna`: gdziekolwiek w akcie jest „z mocą od”; `artykul`: jego numer."""
+    plaski = _tekst_plaski(tekst)
+    trafienia = list(_ZDANIE_WEJSCIA.finditer(plaski))
+    if not trafienia:
+        return None
+    m = trafienia[-1]
+    koniec = _KONIEC_ZDANIA.search(plaski, m.end())
+    kon = koniec.end() if koniec else len(plaski)
+    zdanie, terminy = plaski[m.start():kon].strip(), plaski[m.end():kon]
+    numery = re.findall(r'\bArt\.\s*(\d+[a-z]*)\.', plaski[:m.end()])
+    inne = re.search(r'(?i)\b(?:wchodz|wejd|wesz)\w+ w życie', plaski[:m.start()] + " " + plaski[kon:])
+    return {"cytat": zdanie if len(zdanie) <= _MAKS_CYTAT else zdanie[:_MAKS_CYTAT].rstrip() + " …", "terminy": terminy,
+            "pelny": bool(koniec and not inne and _ZWYKLY_WYJATEK.fullmatch(terminy)),
+            "wsteczna": bool(re.search(r'(?i)\bz mocą (?:od|obowiązując|wsteczn)', plaski)),
+            "artykul": numery[-1] if numery else None}
+
+
+async def _zmiany_przepisu_koncowego(c: httpx.AsyncClient, meta: dict, numer: str, wejscie: _dt.date) -> list[str]:
+    """Nowelizacje sprzed wejścia aktu w życie, które zmieniły (albo mogły zmienić) przepis o wejściu w życie:
+    art. 93 ustawy o dowodach osobistych zmieniano trzykrotnie, zanim zaczęła obowiązywać."""
+    bez_daty: list[dict] = []
+    lista = await _nowelizacje(c, meta, _dt.date.min, _dt.date.max, numer, sprawdzaj=True, ogloszone_do=wejscie, bez_daty=bez_daty)
+    return [_adres(p["id"]) for p in lista + bez_daty if _dotyka(p)]
+
+
+async def _przed_wejsciem(c: httpx.AsyncClient, meta: dict, info: dict, nazwa: str, ref: str, art: str,
+                          dzien: _dt.date, wejscie: _dt.date) -> str:
+    """Odpowiedź na pytanie o dzień sprzed wejścia aktu w życie. ELI podaje termin zasadniczy, a pojedyncze przepisy
+    bywają wcześniejsze (ustawa o KRS: całość 1.01.2001, art. 6 już 14 dni po ogłoszeniu w 1997 r.). Odmawiamy tylko
+    wtedy, gdy przepis końcowy odczytano w całości i nie zmieniono go przed wejściem aktu w życie."""
+    odmowa = (f"❌ {ref} {nazwa}: w dniu {dzien:%d.%m.%Y} jeszcze nie obowiązywał. Akt co do zasady wszedł w życie "
+              f"{wejscie:%d.%m.%Y}.")
+    wstep = (f"❌ {ref} {nazwa}, brzmienie na dzień {dzien:%d.%m.%Y}: nieustalone. Akt co do zasady wszedł w życie "
+             f"{wejscie:%d.%m.%Y} (data z ELI), ")
+    ogloszenie = _data(meta.get("promulgation"))
+    ident = f"{info['pub']}/{info['year']}/{info['pos']}"
+    try:
+        tekst = await _tekst_nowelizacji(c, ident)
+    except (httpx.HTTPError, OSError, subprocess.SubprocessError, ValueError) as e:
+        logger.warning("przepis koncowy %s blad=%s", ident, type(e).__name__)
+        tekst = None
+    if not tekst:
+        return (f"{wstep}ale nie udało się odczytać jego tekstu, więc nie wykluczam innego terminu dla {ref}. "
+                "Sprawdź przepis końcowy w Dz.U.")
+    koncowy = _przepis_koncowy(tekst)
+    if not koncowy:
+        return (f"{wstep}ale w jego tekście nie rozpoznano przepisu o wejściu w życie (kodeksy wprowadza zwykle osobna "
+                f"ustawa), więc nie wykluczam innego terminu dla {ref}. Sprawdź przepisy wprowadzające.")
+    if ogloszenie and dzien < ogloszenie and not koncowy["wsteczna"]:
+        return f"{odmowa} Ogłoszono go {ogloszenie:%d.%m.%Y}."
+    cytat = f"„{koncowy['cytat']}”"
+    zmiany = await _zmiany_przepisu_koncowego(c, meta, koncowy["artykul"], wejscie) if koncowy["artykul"] else []
+    if zmiany:
+        return (f"{wstep}ale przepis o wejściu w życie mógł zostać zmieniony wcześniej ({', '.join(zmiany[:5])}"
+                f"{' i inne' if len(zmiany) > 5 else ''}). Sprawdź te zmiany. Brzmienie pierwotne: {cytat}")
+    struktura = _struktura(tekst, art) if "<" in tekst else None
+    rozdzial = ((struktura or {}).get("chpt") or "").replace(" ", "")
+    if _wymienia(koncowy["terminy"], art):
+        return f"{wstep}ale przepis o wejściu w życie wymienia {ref}. Ustal termin z tego przepisu: {cytat}"
+    if rozdzial and re.search(rf'(?i)rozdzia\w*\s+{re.escape(rozdzial)}(?![\d\w])', koncowy["terminy"]):
+        return f"{wstep}ale przepis o wejściu w życie wymienia rozdział {rozdzial}, w którym jest {ref}. Ustal termin z tego przepisu: {cytat}"
+    if koncowy["pelny"] and koncowy["artykul"] and not koncowy["wsteczna"]:
+        return odmowa if "wyjątk" not in koncowy["terminy"] else f"{odmowa} Wyjątki nie wymieniają {ref}: {cytat}"
+    return f"{wstep}ale nie udało się ustalić, czy {ref} nie miał innego terminu. Sprawdź przepisy końcowe, w tym: {cytat}"
+
+
 async def verify_article_na_dzien(citation: str, na_dzien: str) -> str:
     dzien = _data(na_dzien)
     if not dzien:
@@ -1050,8 +1231,7 @@ async def verify_article_na_dzien(citation: str, na_dzien: str) -> str:
             return f"❌ Nie udało się pobrać metadanych {nazwa} z api.sejm.gov.pl ({powod})"
         wejscie = _data(meta.get("entryIntoForce"))
         if wejscie and dzien < wejscie:
-            return (f"❌ {nazwa} weszła w życie {wejscie:%d.%m.%Y}; w dniu {dzien:%d.%m.%Y} "
-                    f"jeszcze nie obowiązywała.")
+            return await _przed_wejsciem(c, meta, info, nazwa, ref, art, dzien, wejscie)
         przed = [w for w in teksty if w["data"] and w["data"] <= dzien]
         po = [w for w in teksty if w["data"] and w["data"] > dzien]
         # najbliższy czytelny tekst przed dniem
