@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "fd81ef1b63987226380306f54c89a0d6109ffc39",
+  "revision": "d7d02566590bfd6fa8cbe01c2d77765265614f3a",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -28,17 +28,17 @@
     "legal_cite/core.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "13204803ce1faf55ee9ed8a1fbdc75e6b99f55b28428ab3bba6c3f8225fdc7e9"
+      "sha256": "f50d5b93d7f62903192c0c2cbcf08c1b40b0ccb8a1de37febda2ce2842459aea"
     },
     "legal_cite/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "a93958bbf4a398a4389877ee3f5cc8b7b126dac09e10f3324e3f6f6d3d911622"
+      "sha256": "e50e31189e4d9b2cf6744d4a5d9232528e1ab3266a7438ff6b68373fadcef4ae"
     },
     "legal_cite/pdf_tj.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "6013377c21c51e403c50dc4708ed753a96366976e9bf2e896216bb63f8960b45"
+      "sha256": "1d7ee52df25e9e6256889df52c3242e9c97ee4263d03bd4de540910728ebe676"
     },
     "legal_cite/rozgrzewka.py": {
       "executable": false,
@@ -110,6 +110,11 @@
       "kind": "file",
       "sha256": "210e228070dacede7b7f376ca1e018398e01b3698036d68ceb3fca8652acee55"
     },
+    "testy/indeks_gorny.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "0fd675a130164755ed15cc650408f8f59df55fb595a7fa637371c291fa5a3178"
+    },
     "testy/indeks_litera.py": {
       "executable": false,
       "kind": "file",
@@ -173,7 +178,7 @@
     "testy/na_dzien_kolejny_tj.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "896d400c80ef7275b781c61f41d45832f099836b94759d963503d89ce89cbbc4"
+      "sha256": "12b4c07cdce308f5ab0e6171f4e50e344d692567e48a428f9f4989f2eee28a0c"
     },
     "testy/na_dzien_nowelizacje.py": {
       "executable": false,
@@ -230,6 +235,11 @@
       "kind": "file",
       "sha256": "7399367668337089584f29b6b477e858c15ad23b75e52a332a68af8d7ab9d332"
     },
+    "testy/podstawa_prawna.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "eef12314dc19386723db4865fb0726a267a74ef115baddb41533efa387bcf961"
+    },
     "testy/pokrycie.py": {
       "executable": false,
       "kind": "file",
@@ -244,6 +254,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "3235f9562f0b1a49d9590c9c874275d4351414bca16d672ba38597dc79d9ae11"
+    },
+    "testy/ponawianie_pdf.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "b36acf0a3b9cec0d67459c14fbb63f769a2251e35c58cee25c8cdf3d3358c217"
     },
     "testy/przeglad_astra.py": {
       "executable": false,
@@ -309,6 +324,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "c8c9c4be3677a020e7a18317b70e5331a3b05c437787b65186971a538495014c"
+    },
+    "testy/utrata_mocy_tk.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "2c8ffb3f8b476f353238ddd532aa382a7d33ec9b6bb04739dc3efe8171831939"
     },
     "testy/wady_html_eli.py": {
       "executable": false,
