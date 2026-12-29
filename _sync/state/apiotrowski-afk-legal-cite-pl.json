@@ -6,7 +6,7 @@
       "sha256": "04ee82abf039fe5787d0f76cdadb478b16c462aaa015d7c97e39d19f32eb0da9"
     }
   },
-  "revision": "d7d02566590bfd6fa8cbe01c2d77765265614f3a",
+  "revision": "3a0fd96ffce717f12cebc5bbfdb9ce31e6e1e47e",
   "url": "https://github.com/apiotrowski-afk/legal-cite-pl.git",
   "version": 1,
   "workbench": {
@@ -33,7 +33,7 @@
     "legal_cite/na_dzien.py": {
       "executable": false,
       "kind": "file",
-      "sha256": "e50e31189e4d9b2cf6744d4a5d9232528e1ab3266a7438ff6b68373fadcef4ae"
+      "sha256": "5acdb1ce39fe51dd2047fc767109e1cb14f139b9d3a917f10e639935b6e49e46"
     },
     "legal_cite/pdf_tj.py": {
       "executable": false,
@@ -79,6 +79,11 @@
       "executable": false,
       "kind": "file",
       "sha256": "86c7e6de89864c87f1e9e7ed8df9a3eba71fbe4dc77c1c33dd297f6c326dd3c1"
+    },
+    "testy/data_uchylenia.py": {
+      "executable": false,
+      "kind": "file",
+      "sha256": "31140913d6bf0d3a59224517d4ad1c8fd339a8c0749a7e2ccc1d94f63791adf4"
     },
     "testy/daty.py": {
       "executable": false,
